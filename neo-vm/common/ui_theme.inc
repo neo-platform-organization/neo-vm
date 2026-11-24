@@ -1,0 +1,43 @@
+/* Generated from the supplied Nightash colors.json by make theme-assets. */
+const neo_ui_theme neo_theme_light={
+    .ink=0x292d30,
+    .muted=0x646b70,
+    .paper=0xfaf7ef,
+    .highlight=0xffffff,
+    .edge=0x929da3,
+    .top=0xf0f2f4,
+    .bottom=0xc7cdd2,
+    .shadow=0x182e49,
+    .glass=0xe7ecf0,
+    .blue=0x316c99,
+    .green=0x387d68,
+    .purple=0x815d9f,
+    .amber=0x9e681b,
+    .wall_top=0xe7e9e5,
+    .wall_bottom=0xbbc6d2,
+    .wall_cool=0xa2c4c3,
+    .wall_warm=0xddc6a3,
+    .highlight_alpha=201,.shadow_alpha=48,.glass_alpha=201,
+    .error=0x9d4b39
+};
+const neo_ui_theme neo_theme_dark={
+    .ink=0xeee9df,
+    .muted=0xb6bec4,
+    .paper=0x292926,
+    .highlight=0xffffff,
+    .edge=0x666f77,
+    .top=0x505a63,
+    .bottom=0x333b43,
+    .shadow=0x000000,
+    .glass=0x303b46,
+    .blue=0x91c7f2,
+    .green=0x97d5ba,
+    .purple=0xc6ace6,
+    .amber=0xebc17b,
+    .wall_top=0x1d2937,
+    .wall_bottom=0x121b26,
+    .wall_cool=0x294d56,
+    .wall_warm=0x51453e,
+    .highlight_alpha=38,.shadow_alpha=136,.glass_alpha=206,
+    .error=0xeea28f
+};

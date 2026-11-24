@@ -1,6 +1,11 @@
 #include "depth.h"
 static const neo_language_plugin *neo_active_language;
 const neo_language_plugin *neo_depth_language(void) { return neo_active_language; }
+void neo_session_compilation_info(const neo_session *session,neo_compilation_info *info) {
+    const neo_language_plugin *p=neo_depth_language();
+    if (p) { p->neo_session_compilation_info(session,info); }
+    else { *info=(neo_compilation_info){0}; }
+}
 const char *neo_language_install(const neo_language_plugin *plugin) {
     const char *failure=neo_language_validate(plugin);
     if (failure) { return failure; }
@@ -9,6 +14,7 @@ const char *neo_language_install(const neo_language_plugin *plugin) {
 }
 const char *neo_language_validate(const neo_language_plugin *p) {
     if (!p || p->abi!=NEO_LANGUAGE_ABI || p->bytes<sizeof(*p)) { return "incompatible language plugin ABI"; }
+    if (!p->neo_session_compilation_info) { return "incomplete language plugin interface"; }
     if (!p->neo_run) { return "incomplete language plugin interface"; }
     if (!p->neo_roundtrip) { return "incomplete language plugin interface"; }
     if (!p->neo_snapshot) { return "incomplete language plugin interface"; }

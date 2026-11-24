@@ -3,9 +3,10 @@
 #include "jit.h"
 #include "weft.h"
 /* Surface-owned versioned language contract. Implementations are trusted native plugins. */
-enum { NEO_LANGUAGE_ABI=1 };
+enum { NEO_LANGUAGE_ABI=4 };
 typedef struct {
     uint32_t abi; size_t bytes;
+    void (*neo_session_compilation_info)(const neo_session *,neo_compilation_info *);
     const char * (*neo_run)(const char *source, const neo_code_platform *platform, int32_t *result);
     const char * (*neo_roundtrip)(const char *source, const neo_code_platform *platform, int32_t *result);
     const char * (*neo_snapshot)(const char *source, const neo_code_platform *platform, char *output, size_t capacity);

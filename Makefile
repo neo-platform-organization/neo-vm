@@ -57,7 +57,7 @@ $(EXE) $(OUT)/neo.elf $(OUT)/obj/selection.o: force-profile
 endif
 endif
 COMMON := neo-vm/main.c neo-vm/platform.c neo-vm/language.c $(OUT)/selection.c $(PLUGIN_SOURCES)
-HEADERS := $(wildcard neo-vm/*.h) $(foreach dir,$(PLUGIN_INCLUDE_DIRS),$(wildcard $(dir)/*.h))
+HEADERS := $(wildcard neo-vm/*.h neo-vm/common/*.h neo-vm/common/*.inc neo-vm/language/*.h) neo-vm/common/ui_theme.inc $(foreach dir,$(PLUGIN_INCLUDE_DIRS),$(wildcard $(dir)/*.h))
 
 .PHONY: all test run path targets clean x86_64 $(TARGETS)
 ifeq ($(NEEDS_CONFIG),yes)
@@ -115,14 +115,15 @@ run: all
 	"$(EXE)" run "$(IMAGE)"
 endif
 else ifeq ($(TARGET),x86_64/x86_64)
-BOOT_MODE ?= surface
+BOOT_MODE ?= manager
 SURFACE_OBJECT ?= surface-exercise
+BUNDLE_MANIFEST ?=
 ifeq ($(OS),Windows_NT)
 .PHONY: $(EXE)
 $(EXE):
-	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) BOOT_MODE=$(BOOT_MODE) SURFACE_OBJECT=$(SURFACE_OBJECT) CONFIG=$(CONFIG) CATALOG=$(CATALOG) all
+	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) BOOT_MODE=$(BOOT_MODE) SURFACE_OBJECT=$(SURFACE_OBJECT) BUNDLE_MANIFEST="$(BUNDLE_MANIFEST)" CONFIG=$(CONFIG) CATALOG=$(CATALOG) all
 test run:
-	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) BOOT_MODE=$(BOOT_MODE) SURFACE_OBJECT=$(SURFACE_OBJECT) CONFIG=$(CONFIG) CATALOG=$(CATALOG) $@
+	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) BOOT_MODE=$(BOOT_MODE) SURFACE_OBJECT=$(SURFACE_OBJECT) BUNDLE_MANIFEST="$(BUNDLE_MANIFEST)" CONFIG=$(CONFIG) CATALOG=$(CATALOG) $@
 else
 EFI_FLAGS := -std=c17 -O2 -Wall -Wextra -Werror -Wno-unused-function -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns -fno-stack-protector -fpic -fshort-wchar -mno-red-zone -ffunction-sections -fdata-sections -DEFI_FUNCTION_WRAPPER -DNEO_FREESTANDING -DNEO_INTEGER_PROFILE -I/usr/include/efi -I/usr/include/efi/x86_64 -I$(OUT) -Ineo-vm $(addprefix -I,$(PLUGIN_INCLUDE_DIRS))
 EFI_SOURCES := $(filter-out $(OUT)/selection.c,$(COMMON))
@@ -131,7 +132,7 @@ EFI_OBJECTS := $(foreach source,$(EFI_SOURCES),$(OUT)/obj/$(subst ../,__parent__
 all: $(OUT)/neo.iso
 bundle:
 	mkdir -p "$(OUT)"
-	$(NODE) $(DEPTH_DIR)/tools/embed-image.mjs "$(if $(BUNDLE_IMAGE),$(BUNDLE_IMAGE),-)" "$(OUT)/image.inc" "$(SURFACE_OBJECT)" "$(BOOT_MODE)"
+	$(NODE) $(DEPTH_DIR)/tools/embed-image.mjs "$(if $(BUNDLE_IMAGE),$(BUNDLE_IMAGE),-)" "$(OUT)/image.inc" "$(SURFACE_OBJECT)" "$(BOOT_MODE)" "$(BUNDLE_MANIFEST)"
 $(foreach source,$(PLUGIN_EMBED_SOURCES),$(OUT)/obj/$(subst ../,__parent__/,$(source:.c=.o))): bundle
 define NEO_EFI_COMPILE
 $(OUT)/obj/$(subst ../,__parent__/,$(1:.c=.o)): $(1) $(HEADERS) Makefile
@@ -182,6 +183,22 @@ else
 endif
 
 .PHONY: configure plugins
+.PHONY: theme-assets
+theme-assets:
+	$(NODE) tools/theme.mjs assets/themes/nightash/colors.json neo-vm/common/ui_theme.inc
+neo-vm/common/ui_theme.inc: assets/themes/nightash/colors.json tools/theme.mjs
+	$(NODE) tools/theme.mjs $< $@
+FONT_TOOL := build/tools/bake-font$(if $(filter Windows_NT,$(OS)),.exe,)
+.PHONY: font-assets
+font-assets: $(FONT_TOOL)
+	"$(FONT_TOOL)" assets/fonts/Lato-Regular.ttf neo-vm/common/ui_font.inc
+$(FONT_TOOL): tools/bake-font.c tools/vendor/stb_truetype.h
+ifeq ($(OS),Windows_NT)
+	@if not exist "build/tools" mkdir "build/tools"
+else
+	mkdir -p build/tools
+endif
+	$(CC) -std=c17 -O2 -w tools/bake-font.c -lm -o "$@"
 configure:
 	$(NODE) tools/plugins.mjs configure "$(TARGET)" "$(CONFIG)" "$(CATALOG)" "$(OUT)" $(CONFIGURE_ARGS)
 plugins:

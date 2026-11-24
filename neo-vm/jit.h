@@ -6,12 +6,13 @@
 
 enum { NEO_DEFERRED_LIMIT=8, NEO_DEFERRED_WORDS=1+NEO_DEFERRED_LIMIT*8,
        NEO_NATIVE_CODE_LIMIT=65536, NEO_TRACE_LIMIT=512, NEO_MAX_ARGUMENTS=4, NEO_GRAPH_CELLS=2048,
-       NEO_TEXT_WORDS=80, NEO_TEXT_FRAMES=48, NEO_PROGRAM_ARGUMENTS=16,
-       NEO_NATIVE_SLOTS=NEO_GRAPH_CELLS+4+NEO_MAX_ARGUMENTS+
-           2*NEO_TRACE_LIMIT+(NEO_GRAPH_CELLS+NEO_TEXT_FRAMES*(NEO_MAX_ARGUMENTS+1)+1+
-           NEO_DEFERRED_LIMIT+NEO_PROGRAM_ARGUMENTS)*NEO_TEXT_WORDS+NEO_DEFERRED_WORDS };
+       NEO_VALUE_CAPACITY=1024, NEO_TEXT_WORDS=((8+2*NEO_VALUE_CAPACITY+15)/16)*4,
+       NEO_TEXT_FRAMES=48, NEO_PROGRAM_ARGUMENTS=16,
+       NEO_VALUE_RECORDS=NEO_GRAPH_CELLS+NEO_TEXT_FRAMES*(NEO_MAX_ARGUMENTS+1)+1+NEO_DEFERRED_LIMIT+NEO_PROGRAM_ARGUMENTS,
+       NEO_NATIVE_PREFIX=NEO_GRAPH_CELLS+4+NEO_MAX_ARGUMENTS+2*NEO_TRACE_LIMIT+NEO_DEFERRED_WORDS,
+       NEO_NATIVE_SLOTS=NEO_NATIVE_PREFIX+NEO_VALUE_RECORDS*NEO_TEXT_WORDS };
 typedef struct {
-    const char *(*execute)(const unsigned char *, size_t, int32_t *, int64_t *);
+    const char *(*execute)(const unsigned char *, size_t, int32_t *, size_t, int64_t *);
 } neo_code_platform;
 /* Source is a borrowed NUL-terminated Warp document. */
 const char *neo_run(const char *source, const neo_code_platform *platform, int32_t *result);
@@ -19,6 +20,10 @@ const char *neo_roundtrip(const char *source, const neo_code_platform *platform,
 const char *neo_snapshot(const char *source, const neo_code_platform *platform,
                          char *output, size_t capacity);
 typedef struct neo_session neo_session;
+typedef struct { size_t cells, value_records, staging_words, code_bytes; } neo_compilation_info;
+/* Last prepared compilation, including inert entry preparation at open.
+   Does not execute code or expose native addresses or authority. */
+void neo_session_compilation_info(const neo_session *,neo_compilation_info *);
 /* Inert launcher metadata, read from ordinary slots on a program object.
    This describes intent; it neither executes code nor grants resources. */
 typedef enum { NEO_PRESENT_INTERNAL, NEO_PRESENT_HOST, NEO_PRESENT_HEADLESS } neo_program_presentation;
@@ -29,17 +34,21 @@ typedef struct {
 } neo_program_config;
 const char *neo_session_program_config(const neo_session *, const char *, neo_program_config *);
 void neo_session_entry(const neo_session *, char [64], char [64]);
-/* Export the selected package into a minimal image with the declared entry.
-   No dependency closure or host authority is silently imported. */
+/* Export the selected package and the closure of its explicit package imports.
+   Unpackaged root objects and host authority are never implicitly imported. */
 const char *neo_session_package_image(const neo_session *, const char *, char *, size_t);
 /* Launch arguments are inert quoted text tokens. They are visible only to the
    named package, never serialized, and borrowed only during this call. */
 const char *neo_session_arguments(neo_session *, const char *, const char *const *, size_t);
+typedef enum { NEO_STORE_NONE, NEO_STORE_READ, NEO_STORE_REPLACE, NEO_STORE_DELETE, NEO_STORE_LIST } neo_store_operation;
 typedef struct {
     const char *package, *channel, *object, *selector;
     bool write;
     size_t length;
     unsigned char bytes[64];
+    neo_store_operation store;
+    const char *key;
+    uint64_t expected;
 } neo_io_message;
 /* Accept the whole request batch without doing external I/O, or change nothing.
    Requests/payloads are borrowed. No callback may reenter the session. */
@@ -84,7 +93,7 @@ const char *neo_session_send_value(neo_session *session, const char *object, con
 const char *neo_session_send_args(neo_session *session, const char *object, const char *selector,
                                   const int32_t *arguments, size_t count,
                                   const neo_code_platform *platform, int32_t *result);
-enum { NEO_TEXT_RESULT_CAPACITY=64 };
+enum { NEO_TEXT_RESULT_CAPACITY=NEO_VALUE_CAPACITY };
 const char *neo_session_receive_sequence(neo_session *session, const char *object, const char *selector,
                                      const int32_t *arguments, size_t count,
                                      const neo_code_platform *platform,

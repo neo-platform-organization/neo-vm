@@ -1,0 +1,31 @@
+{
+  "format": "neo.plugin/1",
+  "id": "neo.language",
+  "version": 1,
+  "collection": "surface",
+  "kind": "native",
+  "role": "language",
+  "entry": "neo_language_implementation",
+  "requires": [
+    "neo.platform",
+    "neo.cpu.x86_64"
+  ],
+  "sources": [
+    "neo-vm/language/jit.c",
+    "neo-vm/language/weft.c",
+    "neo-vm/language/provider.c"
+  ],
+  "targets": {
+    "x86_64/Windows": {},
+    "x86_64/Linux": {
+      "libraries": [
+        "-lm"
+      ]
+    },
+    "x86_64/x86_64": {}
+  },
+  "abi": 4,
+  "includes": [
+    "neo-vm/language"
+  ]
+}

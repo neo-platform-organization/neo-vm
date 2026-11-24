@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "platform_abi": 2,
-  "language_abi": 1,
+  "platform_abi": 6,
+  "language_abi": 4,
   "entry_abi": 1,
   "plugin_format": "neo.plugin/1",
   "depth": {

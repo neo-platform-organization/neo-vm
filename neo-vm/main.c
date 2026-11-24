@@ -10,7 +10,15 @@ int main(int argc, char **argv) {
     const char *failure=selection->platform ? neo_depth_install(selection->platform) : NULL;
     if (!failure && selection->language) { failure=neo_language_install(selection->language); }
     if (failure) { fprintf(stderr,"neo: %s\n",failure); return 1; }
-    if (selection->entry) { return selection->entry(argc,argv); }
+    char **original=argv;
+    failure=neo_platform_arguments(&argc,&argv);
+    if (failure) { fprintf(stderr,"neo: %s\n",failure); return 1; }
+    if (selection->entry) {
+        int result=selection->entry(argc,argv);
+        if (argv!=original) { neo_platform_free(argv); }
+        return result;
+    }
+    if (argv!=original) { neo_platform_free(argv); }
     puts("neo bootstrap VM: no execution frontend selected; run make configure to include plugins");
     return argc>1 ? 1 : 0;
 }

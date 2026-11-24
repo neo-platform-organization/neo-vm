@@ -1,0 +1,15 @@
+Design Nightash OS as a lightweight, carefully crafted desktop operating system interface. Use the included light and dark screenshots as visual references and colors.json as the exact color specification.
+
+Preserve the tactile Metal character. Navigation, title bars, formatting toolbars, dock applications, and buttons use satin aluminum or graphite, shallow vertical gradients, crisp one-pixel edges, a bright inner top lip, and a restrained shadow below. Hover adds a cool blue tint while retaining the gradient. Clicking produces an obvious recessed surface with an inset shadow. Active navigation also looks recessed. Give controls consistent heights, icon scale, alignment, and one border per control. Keep window corners moderately rounded, about 8px, and buttons about 4–5px.
+
+Use warm paper for documents, notes, and reading. Let text surfaces stay quiet and readable. Use translucent tinted panels for the menu bar, sidebar, dock, and secondary utility panels, allowing the abstract wallpaper to show through. Achieve transparency with alpha colors. Avoid blur, photographic textures, grain, and excessive gloss. Keep primary content opaque enough for comfortable reading.
+
+Use blue for files and navigation, green for research, audio, and focus, purple for creative work, and amber for notes and personal tasks. Apply task colors to small icons, selection tints, and restrained accents. Pair each color with a visible label or recognizable shape. Use the appearance-specific accent values from colors.json.
+
+Compose a desktop with a slim system menu bar, a main Files window open to Studio, a narrow recessed-selection sidebar, and a compact toolbar. Show plausible documents with file type and modification time. Place a smaller Notes window and a translucent Focus utility beside it. Add a centered translucent dock at the bottom with Files, Notes, Studio, Focus, and Settings. Use an abstract wallpaper made from broad quiet color gradients.
+
+Use Segoe UI or a system sans-serif, compact 12–14px interface text, readable 14px content, restrained heading weights, and clear focus rings. Support Light, Dark, and System appearance. Keep light and dark versions structurally equivalent. Preserve keyboard access and readable contrast across translucent surfaces. Provide an option to reduce transparency.
+
+For an interactive implementation, use real semantic controls. Implement navigation, view switching, focus session controls, and appearance selection. Preserve tactile hover, focus, selected, disabled, and pressed states. Reflow windows gracefully on smaller screens.
+
+The included preview is a visual prototype. Its focus button demonstrates state changes and does not implement a real timer. Use the screenshots as visual targets while implementing complete behavior appropriate to your platform.

@@ -17,6 +17,13 @@ These naming and formatting conventions were accepted by the user. C implements 
 
 Use four spaces, no indentation tabs, and same-line opening braces. Put the pointer star with the declarator: `neo_vm *vm`. Use explicit blocks for control flow. Keep formatting consistent rather than introducing a formatter dependency for the first milestone.
 
+Leave a blank line between logical steps and between function definitions. Split
+long expressions when it helps a reader follow validation, mutation and cleanup.
+New code should explain its intent in comments, especially ownership, bounds,
+failure paths, security assumptions and native-code invariants. Comment enough
+that someone can understand the implementation without reconstructing its design
+from the chat. Avoid comments which merely repeat an assignment or function name.
+
 ## Types and interfaces
 
 - Prefer opaque structs at module boundaries: `typedef struct neo_vm neo_vm;`.

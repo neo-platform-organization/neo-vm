@@ -114,10 +114,10 @@ neo program-check ../neo-image/neo-os/image.neo text-tool
 ```
 
 The first command is inert inspection. The second prints a minimal Warp image
-containing exactly the declared package and current values. It validates the
-result without invoking the program. Packages with unresolved external
-references/imports are rejected; automatic dependency resolution is not added
-silently. Export carries no host grants or native resources.
+containing the declared package, its explicit imported-package closure, and
+current values. It validates the result without invoking the program.
+Unpackaged root dependencies and unresolved references are rejected. There is
+no remote or version resolution. Export carries no host grants or native resources.
 
 The diagnostic explicitly opens full and minimal test worlds, invokes the same
 entry twice in each, and compares results plus serialized package state. This
@@ -133,6 +133,11 @@ not the future OS desktop.
 
 ## Current development checkpoint
 
+The latest gate-by-gate status, commands, and limitations are in
+[milestone checkpoint](milestone-checkpoint.md). M1 through M10 are not all
+complete. Generic VM mechanisms are in the surface; depth owns specific
+platform/CPU support.
+
 The implementation is now split across independent sibling surface, depth,
 and image repositories. See [the boundary](three-repositories.md).
 M2/M3 have a tested vertical slice: scoped launch arguments, asynchronous
@@ -145,7 +150,7 @@ application-instance ownership, complete close/exit protocols, and window
 routing remain open. Other existing platform resources can be explicitly bound
 by trusted C code to byte channels, but this is not a finished graph service API.
 
-Depth code accepts graph requests atomically into a queue; external I/O happens
+Surface code accepts graph requests atomically into a queue; external I/O happens
 later. Completion handlers receive payload bytes, status, transferred length,
 and a request ID. Partial stream writes are continued in order. Revocation,
 stale graph revisions, failed sends, and shutdown have acceptance tests.

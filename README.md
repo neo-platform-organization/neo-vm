@@ -5,8 +5,8 @@ each other, not nested or embedded as submodules:
 
 | Repository | Local directory | Responsibility |
 | --- | --- | --- |
-| [neo](https://github.com/neo-platform-organization/neo) | neo/ | Surface VM: public language contract, minimal entry, and validated plugin ABIs |
-| [neo-depth](https://github.com/neo-platform-organization/neo-depth) | depth/ | Trusted compiler/graph engine, platform plugins, resources, preOS, launcher, and tests |
+| [neo](https://github.com/neo-platform-organization/neo) | neo/ | General VM: graph, languages, JIT, services, and preOS |
+| [neo-depth](https://github.com/neo-platform-organization/neo-depth) | depth/ | Specific OS, CPU, device, and graphics support |
 | [neo-image](https://github.com/neo-platform-organization/neo-image) | neo-image/ | Live image, programs, application state, and image-side behavior |
 
 ```text
@@ -43,19 +43,19 @@ The standard neo.plugin/1 format describes each selectable component.
 
 ## Surface and depth
 
-The surface owns the public language and execution contract and validates the
-language/depth interfaces. The graph engine, compiler, platform code, and
-preOS machinery are supplied by trusted depth plugins.
+The surface owns the general VM as a coherent system: the object graph,
+language semantics, JIT compilation, live mutation, generic resource handling,
+events, presentation, CLI/REPL, and preOS orchestration. These implementations
+live in neo-vm/language and neo-vm/common.
 
-Depth stores OS/hardware and language implementation material. The VM builder
-includes only selected components through standard manifests. This currently
-happens at source build time; dynamic library loading and hot replacement are
-not implemented.
-Depth is trusted code; plugins are not an additional security sandbox.
+Depth supplies specific OS and hardware implementations. Complexity alone is
+not a reason to move a mechanism into depth. The VM builder includes selected
+components through standard manifests, with surface components labeled surface.
+Native plugins are trusted code, not an additional security sandbox.
 
-This split reduces the surface but does not make the parser or JIT trivial.
-Further simplification must preserve language rules and tests rather than hide
-semantic complexity behind arbitrary plugin calls.
+The compiler emits the operations in neo-vm/machine.h. The selected depth CPU
+component translates them into native instructions. The x86-64 backend is the
+only implementation today. See [CPU backend](documentation/development/cpu-backend.md).
 
 ## Current execution
 
@@ -73,7 +73,7 @@ The sample counts UTF-8 bytes. The second command enters the REPL on that same
 running image and instance. Script streams/arguments are explicitly granted;
 REPL command input is reserved while attached. Async byte I/O and cleanup have
 acceptance checks. General filesystem/network constructors, remote REPL attach,
-complete language specifications, and the launcher GUI remain unfinished.
+complete language specifications, remote catalogs, and persistent launcher profiles remain unfinished.
 
 The standalone x86_64 profile boots through UEFI with framebuffer, timer, PS/2,
 serial CLI, and trusted integer JIT execution. It lacks hosted worker isolation,
@@ -85,3 +85,5 @@ See [architecture](documentation/development/three-repositories.md),
 [milestones](documentation/development/launch-milestones.md).
 The [foundation snapshot](https://github.com/neo-platform-organization/neo-foundation-snapshot)
 is archived and unchanged.
+
+The portable preOS GUI is available with neo --manager (or with no arguments). See [launcher guide](documentation/development/manager.md).

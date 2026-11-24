@@ -1,0 +1,16 @@
+{
+  "format": "neo.plugin/1",
+  "id": "neo.services",
+  "version": 1,
+  "collection": "surface",
+  "kind": "native",
+  "role": "library",
+  "requires": [],
+  "sources": ["neo-vm/common/services.c", "neo-vm/common/console.c"],
+  "includes": ["neo-vm/common"],
+  "targets": {
+    "x86_64/Windows": {},
+    "x86_64/Linux": {},
+    "x86_64/x86_64": {}
+  }
+}

@@ -1,7 +1,8 @@
 # Platform services
 
-Initial Windows and headless implementation, 2026-11-21. This is the
-implemented P1–P6 foundation from the [platform plan](../development/platform-plan.md).
+Windows, Linux, headless, and standalone x86_64 support, 2026-11-21. Supported
+operations differ by target; unsupported facilities return an explicit status.
+This extends the initial foundation from the [platform plan](../development/platform-plan.md).
 It supplies transport and resource mechanisms. It does not implement
 desktop applications, a filesystem schema, or ether replication.
 
@@ -12,7 +13,7 @@ From the repository root, using MSYS2 UCRT64 GNU Make:
 ```text
 mingw32-make test
 build\x86_64\Windows\neo.exe platform
-build\x86_64\Windows\neo.exe surface neo\neo-os\image.neo surface-exercise
+build\x86_64\Windows\neo.exe surface ..\neo-image\neo-os\image.neo surface-exercise
 ```
 
 The surface exercise fills the viewport with a color and changes it on
@@ -26,7 +27,46 @@ proof, not the planned desktop or theme.
 services.h defines portable statuses, typed generation handles, input,
 frame leases, requests, completions, capabilities, and backend callbacks.
 services.c owns common validation and lifetime. platform.h selects a
-backend; Windows API types remain under platform/.
+backend; native Windows API types remain in the sibling depth repository.
+
+Platform ABI 6 includes optional appearance, user-directory, directory-list and
+bounded file-read callbacks, plus native command-line conversion and trusted
+host-path stream opens. Native implementations live in the sibling depth
+repository. The surface owns grant checks and the launcher/library policy.
+
+neo_platform_arguments normalizes Windows' UTF-16 command line to UTF-8 before
+the selected frontend runs. The optional native callback returns either borrowed
+arguments or one owned allocation, released after the frontend exits. Failed
+conversion leaves the original vector intact and reports failure. Linux and
+standalone retain their supplied vectors; text consumers validate UTF-8 when
+interpreting arguments as text.
+
+neo_platform_file_open supplies rb/wb streams for explicit trusted preOS paths.
+Windows converts UTF-8 paths to UTF-16 and uses the native wide-path CRT open;
+Linux and the standalone bundle retain their standard stream implementations.
+The caller closes the owned stream. Hosted source loading, explicit library
+import/registration/run paths and preview output use this adapter. This API does
+not grant image code ambient file access; graph resources still require explicit
+root handles. General asynchronous file/directory streams remain unfinished.
+
+neo_services_user_directory resolves configuration or image-library data paths
+and optionally creates their directories. It is a trusted host operation, not
+an authority that image text can reconstruct. See the launcher's documented
+Windows/XDG defaults in [manager](../development/manager.md).
+
+neo_services_directory_list requires a read-granted root handle and returns
+typed names, sizes and directory markers. Capacity is at most 128 entries;
+overflow returns truncated. Enumeration omits symlinks/reparse points and
+nonregular/non-directory objects. The surface does not infer a file read grant
+from a path string. neo_services_file_read uses the same root handle and a
+single filename, rejecting separators, dot/dot-dot and alternate stream syntax.
+Native reads reject symlinks/reparse points and files with multiple hard links.
+Reads are synchronous and bounded to 64 KiB, intended for inert launcher
+inspection; these are not general asynchronous directory streams.
+
+Standalone exposes the compiled bundle as the read-only neo/neo-os directory.
+Managed-store replacement and writable disk persistence remain unsupported.
+The common headless backend does not emulate host directory enumeration.
 
 Each service instance has a distinct owner identity. Reusing a slot does
 not reuse its generation. A handle from another instance, or a revoked
@@ -207,3 +247,5 @@ bytes on headless and hidden Windows surfaces, with buffer rollback and
 revocation checks. The existing language suite also passes.
 
 Linux now implements hosted services, including X11, GLX/software presentation, ALSA audio, and UTF-8 clipboard. Windows provides OpenGL/software, WinMM audio, and clipboard. Standalone x86_64 boots via UEFI with trusted integer JIT execution, framebuffer, timer, PS/2 input, and serial CLI. It lacks worker isolation, binary64, persistent storage, network, USB, and audio drivers. See the build guide. Drag/drop, hotplug, and broader device recovery remain open.
+
+Counted native execution (ABI 6) rejects empty or oversized frames. Hosted workers clear retained capacity before each execution, transfer only the actual words, and restart when a larger capacity is needed. Counts bound transport; they do not prove individual native memory accesses safe.

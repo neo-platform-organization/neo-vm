@@ -1,0 +1,73 @@
+{
+  "name": "Nightash OS Metal",
+  "format": "CSS hexadecimal sRGB. Eight-digit values use RRGGBBAA.",
+  "light": {
+    "ink": "#292d30",
+    "muted": "#646b70",
+    "paper": "#faf7ef",
+    "highlight": "#ffffffc9",
+    "edge": "#929da3",
+    "metalTop": "#f0f2f4",
+    "metalBottom": "#c7cdd2",
+    "shadow": "#182e4930",
+    "translucentPanel": "#e7ecf0c9",
+    "accents": {
+      "filesAndNavigation": "#316c99",
+      "researchAudioAndFocus": "#387d68",
+      "creative": "#815d9f",
+      "notesAndPersonal": "#9e681b"
+    },
+    "wallpaper": {
+      "upperRight": "#a2c4c3",
+      "lowerLeft": "#ddc6a3",
+      "baseStart": "#e7e9e5",
+      "baseEnd": "#bbc6d2"
+    }
+  },
+  "dark": {
+    "ink": "#eee9df",
+    "muted": "#b6bec4",
+    "paper": "#292926",
+    "highlight": "#ffffff26",
+    "edge": "#666f77",
+    "metalTop": "#505a63",
+    "metalBottom": "#333b43",
+    "shadow": "#00000088",
+    "translucentPanel": "#303b46ce",
+    "accents": {
+      "filesAndNavigation": "#91c7f2",
+      "researchAudioAndFocus": "#97d5ba",
+      "creative": "#c6ace6",
+      "notesAndPersonal": "#ebc17b"
+    },
+    "wallpaper": {
+      "upperRight": "#294d56",
+      "lowerLeft": "#51453e",
+      "baseStart": "#1d2937",
+      "baseEnd": "#121b26"
+    }
+  },
+  "rendering": {
+    "metal": "linear-gradient(metalTop, metalBottom)",
+    "bevel": "inset 0 1px highlight, 0 1px 2px shadow",
+    "pressed": "Mix metalBottom with filesAndNavigation at 22%; inset 0 2px 4px shadow",
+    "hover": "linear-gradient(metalTop, mix(metalBottom, filesAndNavigation, 22%))",
+    "windowShadow": "0 14px 30px shadow, inset 0 1px highlight",
+    "translucentAreas": [
+      "menu bar",
+      "file sidebar",
+      "secondary toolbars",
+      "focus panel",
+      "dock"
+    ],
+    "blur": false,
+    "fileIconMix": {
+      "topTaskPercent": 10,
+      "bottomTaskPercent": 26
+    },
+    "dockMix": {
+      "topTaskPercent": 12,
+      "bottomTaskPercent": 28
+    }
+  }
+}

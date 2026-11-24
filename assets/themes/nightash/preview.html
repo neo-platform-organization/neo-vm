@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nightash OS — Light and Dark</title><style>body{margin:0;padding:24px;background:#ededeb}#nightash-os-samples{max-width:1200px;margin:auto}</style><div id="nightash-os-samples">
+  <div class="sample-label">Light · Aluminum &amp; paper</div>
+  <section class="desktop" data-appearance="light" aria-label="Nightash OS light desktop"></section>
+  <div class="sample-label">Dark · Graphite &amp; warm ink</div>
+  <section class="desktop dark" data-appearance="dark" aria-label="Nightash OS dark desktop"></section>
+</div>
+<style>
+#nightash-os-samples {font-family:"Segoe UI",system-ui,sans-serif;font-size:14px;color:#292d30}
+#nightash-os-samples * {box-sizing:border-box}
+#nightash-os-samples .sample-label {padding:16px 0 10px;font-size:13px;color:#707477;letter-spacing:.03em}
+#nightash-os-samples .desktop {--ink:#292d30;--muted:#646b70;--paper:#faf7ef;--hi:#ffffffc9;--edge:#929da3;--top:#f0f2f4;--bottom:#c7cdd2;--shade:#182e4930;--glass:#e7ecf0c9;--blue:#316c99;--green:#387d68;--purple:#815d9f;--amber:#9e681b;position:relative;isolation:isolate;min-height:640px;border:1px solid var(--edge);border-radius:10px;overflow:hidden;color:var(--ink);background:radial-gradient(ellipse at 90% 20%,#a2c4c3 0,transparent 56%),radial-gradient(ellipse at 15% 90%,#ddc6a3 0,transparent 55%),linear-gradient(135deg,#e7e9e5,#bbc6d2)}
+#nightash-os-samples .dark {--ink:#eee9df;--muted:#b6bec4;--paper:#292926;--hi:#ffffff26;--edge:#666f77;--top:#505a63;--bottom:#333b43;--shade:#0008;--glass:#303b46ce;--blue:#91c7f2;--green:#97d5ba;--purple:#c6ace6;--amber:#ebc17b;background:radial-gradient(ellipse at 90% 10%,#294d56 0,transparent 56%),radial-gradient(ellipse at 10% 90%,#51453e 0,transparent 58%),linear-gradient(135deg,#1d2937,#121b26)}
+#nightash-os-samples button {font:inherit;color:inherit;cursor:pointer}
+#nightash-os-samples button:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+#nightash-os-samples .metal {background:linear-gradient(var(--top),var(--bottom));border:1px solid var(--edge);box-shadow:inset 0 1px var(--hi),0 1px 2px var(--shade)}
+#nightash-os-samples button.metal {border-radius:5px;padding:5px 10px}
+#nightash-os-samples button.metal:hover {background:linear-gradient(var(--top),color-mix(in srgb,var(--bottom),var(--blue) 22%))}
+#nightash-os-samples button.metal:active,#nightash-os-samples button[aria-pressed="true"] {background:color-mix(in srgb,var(--bottom),var(--blue) 22%);box-shadow:inset 0 2px 4px var(--shade)}
+#nightash-os-samples .menubar {height:36px;display:flex;gap:20px;align-items:center;padding:0 18px;background:var(--glass);border-bottom:1px solid var(--edge);box-shadow:inset 0 1px var(--hi)}
+#nightash-os-samples .wordmark {font-weight:650;letter-spacing:-.04em}
+#nightash-os-samples .spacer {flex:1}
+#nightash-os-samples .tiny {font-size:12px;color:var(--muted)}
+#nightash-os-samples .workspace {padding:32px 28px 100px;display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:20px;align-items:start}
+#nightash-os-samples .window {border:1px solid var(--edge);border-radius:8px;box-shadow:0 14px 30px var(--shade),inset 0 1px var(--hi);background:var(--paper);min-width:0;overflow:hidden}
+#nightash-os-samples .titlebar {padding:10px 12px;display:flex;align-items:center;gap:8px;border-width:0 0 1px;border-radius:7px 7px 0 0}
+#nightash-os-samples .title {flex:1;text-align:center;font-weight:600;font-size:13px}
+#nightash-os-samples .window-control {width:23px;height:23px;padding:0!important}
+#nightash-os-samples .toolbar {display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:1px solid var(--edge);background:var(--glass)}
+#nightash-os-samples .crumb {flex:1;margin-left:4px;font-size:12px;color:var(--muted)}
+#nightash-os-samples .files-layout {display:grid;grid-template-columns:140px minmax(0,1fr);min-height:328px}
+#nightash-os-samples .sidebar {padding:15px 9px;background:var(--glass);border-right:1px solid var(--edge)}
+#nightash-os-samples .sidebar button {display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;padding:7px 8px;border-radius:4px;font-size:12px}
+#nightash-os-samples .sidebar button.selected {background:color-mix(in srgb,var(--bottom),var(--blue) 18%);border-color:var(--edge);box-shadow:inset 0 1px 3px var(--shade)}
+#nightash-os-samples .side-label {font-size:11px;letter-spacing:.07em;color:var(--muted);padding:7px 8px}
+#nightash-os-samples .documents {padding:22px 18px}
+#nightash-os-samples h2 {font-size:21px;font-weight:550;letter-spacing:-.035em;margin:0 0 5px}
+#nightash-os-samples .subtitle {font-size:12px;color:var(--muted);margin-bottom:22px}
+#nightash-os-samples .file {display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--edge),transparent 65%)}
+#nightash-os-samples .file small {display:block;color:var(--muted);font-size:11px;margin-top:3px}
+#nightash-os-samples .file-symbol {width:30px;height:36px;border-radius:3px;border:1px solid color-mix(in srgb,var(--task),var(--edge) 60%);background:linear-gradient(color-mix(in srgb,var(--task),var(--paper) 90%),color-mix(in srgb,var(--task),var(--paper) 74%));color:var(--task);box-shadow:inset 0 1px var(--hi),0 1px 2px var(--shade);display:grid;place-items:center;font-size:12px;font-weight:600}
+#nightash-os-samples .file-date {margin-left:auto;font-size:11px;color:var(--muted)}
+#nightash-os-samples .status {padding:7px 13px;border-top:1px solid var(--edge);font-size:11px;display:flex;justify-content:space-between;background:var(--glass);color:var(--muted)}
+#nightash-os-samples .widgets {display:grid;gap:16px}
+#nightash-os-samples .note {padding:17px 18px 22px}
+#nightash-os-samples .note h3 {font-weight:550;font-size:19px;margin:3px 0 12px;letter-spacing:-.025em}
+#nightash-os-samples .note p {font-size:13px;line-height:1.65;margin:0;color:var(--muted)}
+#nightash-os-samples .task-label {font-size:11px;letter-spacing:.08em;color:var(--amber)}
+#nightash-os-samples .focus {background:var(--glass)}
+#nightash-os-samples .focus-body {padding:17px}
+#nightash-os-samples .focus-time {font-size:36px;font-weight:350;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:9px 0 15px;color:var(--green)}
+#nightash-os-samples .focus button {width:100%}
+#nightash-os-samples .dock {position:absolute;bottom:19px;left:50%;transform:translateX(-50%);padding:9px;display:flex;gap:9px;border:1px solid var(--edge);border-radius:12px;background:var(--glass);box-shadow:inset 0 1px var(--hi),0 8px 20px var(--shade)}
+#nightash-os-samples .dock button {width:58px;height:53px;border-radius:8px;padding:5px 2px;border:1px solid var(--edge);background:linear-gradient(color-mix(in srgb,var(--task),var(--top) 88%),color-mix(in srgb,var(--task),var(--bottom) 72%));box-shadow:inset 0 1px var(--hi),0 2px 3px var(--shade);color:var(--ink);display:grid;place-items:center;gap:2px;font-size:10px}
+#nightash-os-samples .dock button:active {box-shadow:inset 0 2px 4px var(--shade)}
+#nightash-os-samples .dock .glyph {font-size:22px;color:var(--task);line-height:1}
+#nightash-os-samples .transparency {background:transparent;border:0;padding:0;color:var(--muted);font-size:12px}
+#nightash-os-samples .solid {--glass:var(--bottom)}
+@media(max-width:760px){#nightash-os-samples .workspace{grid-template-columns:1fr;padding:20px 14px 100px}#nightash-os-samples .widgets{grid-template-columns:1fr 1fr}#nightash-os-samples .desktop{min-height:850px}#nightash-os-samples .menubar{gap:12px}#nightash-os-samples .menu-optional{display:none}}
+@media(max-width:450px){#nightash-os-samples .files-layout{grid-template-columns:96px 1fr}#nightash-os-samples .documents{padding:18px 10px}#nightash-os-samples .widgets{grid-template-columns:1fr}#nightash-os-samples .file-date{display:none}#nightash-os-samples .dock{gap:5px}#nightash-os-samples .dock button{width:45px}#nightash-os-samples .desktop{min-height:1050px}}
+</style>
+<script>
+(() => {
+const root = document.getElementById('nightash-os-samples');
+root.querySelectorAll('.desktop').forEach((desktop) => {
+desktop.innerHTML = `
+<header class="menubar"><span class="wordmark">nightash</span><span>Files</span><span class="tiny menu-optional">Edit</span><span class="tiny menu-optional">View</span><span class="spacer"></span><button class="transparency" aria-pressed="true">Translucency on</button><span class="tiny">Sat 09:41</span></header>
+<div class="workspace">
+<article class="window"><div class="titlebar metal"><button class="metal window-control" aria-label="Window menu">≡</button><div class="title">Files — Studio</div><span class="tiny">− &nbsp; □ &nbsp; ×</span></div>
+<div class="toolbar"><button class="metal" aria-label="Back">‹</button><button class="metal" aria-label="Forward">›</button><span class="crumb">Home / Studio</span><button class="metal view-switch" aria-pressed="false">List view</button></div>
+<div class="files-layout"><nav class="sidebar" aria-label="File locations"><div class="side-label">PLACES</div><button>Home</button><button class="selected">Studio</button><button>Documents</button><button>Downloads</button><div class="side-label" style="margin-top:18px">COLLECTIONS</div><button style="color:var(--green)">Research</button><button style="color:var(--purple)">Creative</button><button style="color:var(--amber)">Personal</button></nav>
+<main class="documents"><h2>Studio</h2><div class="subtitle">A little space for the next good idea.</div>
+<div class="file"><span class="file-symbol" style="--task:var(--blue)">Aa</span><div>Interface notes<small>Document · 24 KB</small></div><span class="file-date">09:32</span></div>
+<div class="file"><span class="file-symbol" style="--task:var(--purple)">◈</span><div>Color studies<small>Design file · 8.2 MB</small></div><span class="file-date">Yesterday</span></div>
+<div class="file"><span class="file-symbol" style="--task:var(--green)">≋</span><div>Field recordings<small>Audio · 36 MB</small></div><span class="file-date">Thursday</span></div>
+<div class="file"><span class="file-symbol" style="--task:var(--amber)">✎</span><div>Weekend plans<small>Note · 2 KB</small></div><span class="file-date">Thursday</span></div></main></div><footer class="status"><span>4 items</span><span>All changes saved</span></footer></article>
+<aside class="widgets"><article class="window"><div class="titlebar metal"><span style="color:var(--amber)">✎</span><span class="title">Notes</span><span class="tiny">···</span></div><div class="note"><div class="task-label">PERSONAL</div><h3>Room to think.</h3><p>Pick up a new notebook.<br>Walk by the water.<br>Make something slowly.</p></div></article>
+<article class="window focus"><div class="titlebar metal"><span style="color:var(--green)">◷</span><span class="title">Focus</span><span class="tiny">···</span></div><div class="focus-body"><div class="tiny">Writing session</div><div class="focus-time">25:00</div><button class="metal focus-toggle" aria-pressed="false">Start session</button></div></article></aside></div>
+<nav class="dock" aria-label="Applications"><button style="--task:var(--blue)" data-app="Files"><span class="glyph">▱</span>Files</button><button style="--task:var(--amber)" data-app="Notes"><span class="glyph">✎</span>Notes</button><button style="--task:var(--purple)" data-app="Studio"><span class="glyph">◈</span>Studio</button><button style="--task:var(--green)" data-app="Focus"><span class="glyph">◷</span>Focus</button><button style="--task:var(--muted)" data-app="Settings"><span class="glyph">⚙</span>Settings</button></nav>`;
+const transparency = desktop.querySelector('.transparency');
+transparency.addEventListener('click', () => { const solid = desktop.classList.toggle('solid');transparency.textContent = solid ? 'Translucency off' : 'Translucency on';transparency.setAttribute('aria-pressed',String(!solid)); });
+const focus = desktop.querySelector('.focus-toggle');
+focus.addEventListener('click',()=>{const running=focus.getAttribute('aria-pressed')!=='true';focus.setAttribute('aria-pressed',String(running));focus.textContent=running?'Pause session':'Start session';desktop.querySelector('.focus-time').textContent=running?'24:59':'25:00';});
+desktop.querySelectorAll('.sidebar button').forEach(button=>button.addEventListener('click',()=>{desktop.querySelector('.sidebar .selected').classList.remove('selected');button.classList.add('selected');desktop.querySelector('h2').textContent=button.textContent;desktop.querySelector('.crumb').textContent='Home / '+button.textContent;}));
+desktop.querySelector('.view-switch').addEventListener('click',event=>{const active=event.currentTarget.getAttribute('aria-pressed')!=='true';event.currentTarget.setAttribute('aria-pressed',String(active));event.currentTarget.textContent=active?'Compact view':'List view';desktop.querySelectorAll('.file').forEach(row=>row.style.padding=active?'7px 0':'12px 0');});
+});
+})();
+</script>
+</html>

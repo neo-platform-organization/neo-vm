@@ -38,7 +38,7 @@ export function catalog(path) {
         if (plugin.kind === 'native') {
             requireValue(['platform', 'language', 'entry', 'library'].includes(plugin.role), 'Unsupported native plugin role');
             if (plugin.role !== 'library') requireValue(typeof plugin.entry === 'string' && /^[A-Za-z_]\w*$/.test(plugin.entry), 'Invalid native entry symbol');
-            if (plugin.role !== 'library') requireValue(plugin.abi === {platform: 2, language: 1, entry: 1}[plugin.role], 'Unsupported plugin interface ABI');
+            if (plugin.role !== 'library') requireValue(plugin.abi === {platform: 6, language: 4, entry: 1}[plugin.role], 'Unsupported plugin interface ABI');
         } else requireValue(atom(plugin.role) && !['platform', 'language', 'entry'].includes(plugin.role) && typeof plugin.payload === 'string', 'Invalid data plugin');
         result.set(plugin.id, {...plugin, file, root: dirname(file)});
     }

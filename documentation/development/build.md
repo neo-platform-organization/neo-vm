@@ -14,6 +14,12 @@ Windows recipes explicitly use cmd.exe, regardless of an installed sh.
 Node.js runs the regression driver, standalone source embedding, and boot tests. The driver starts
 processes directly; it does not invoke a shell or compile the VM.
 
+Full hosted test profiles also run tools/conformance.mjs: an independent public
+CLI contract suite for the supported language baseline, including malformed
+UTF-8 rejection in Warp and Weft. This is an F1/F2 foundation gate, not a claim
+that the v1 language or all target profiles are complete. See
+[foundation milestones](foundation-milestones.md).
+
 ## Targets and paths
 
 | Target | Executable path | Status |
@@ -72,7 +78,7 @@ there is no unrestricted execution fallback.
 `make test` runs the native selftests and the migrated regression suite,
 including live editing, rich values, object lifecycle, package grants,
 event delivery, idle input, source views, and snapshot reopening.
-Test data is under ../depth/tools/regression-data.json. Temporary source files
+Test data is under tools/regression-data.json. Temporary source files
 are created in a unique temporary directory and removed afterwards.
 
 `make clean` removes only the selected target executable. It does not
@@ -145,3 +151,12 @@ bootstrap-only VM, not a complete language runtime. See
 [plugin selection](plugin-selection.md) for noninteractive profiles and the
 standard inert bundle format. Existing make test commands run the suite for
 the selected profile; a bootstrap-only profile runs its own smoke checks.
+
+The selected CPU component is neo.cpu.x86_64. Its encoder is in depth/cpu; the surface compiler uses machine.h. See [CPU backend](cpu-backend.md).
+
+The current language ABI is 4. Rebuild matching native components after the
+value-buffer and staging-layout change. See [milestone checkpoint](milestone-checkpoint.md)
+for explicit store grants, checkpoint/resume, and image-library CLI commands.
+
+Platform ABI is 6, including optional UTF-8 argument normalization alongside appearance and directory queries. The preOS uses the
+Nightash light/dark theme; make theme-assets regenerates its shared palette.

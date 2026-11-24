@@ -13,8 +13,8 @@ try {
     writeFileSync(join(root, 'code.c'), 'This is inert test input, not executable JavaScript or valid C.');
     const base = {format: 'neo.plugin/1', version: 1, collection: 'depth', kind: 'native', sources: ['code.c'], targets: {[target]: {}}};
     const definitions = [
-        {...base, id: 'platform', abi: 2, role: 'platform', entry: 'platform_entry', requires: []},
-        {...base, id: 'language', abi: 1, role: 'language', entry: 'language_entry', requires: ['platform']},
+        {...base, id: 'platform', abi: 6, role: 'platform', entry: 'platform_entry', requires: []},
+        {...base, id: 'language', abi: 4, role: 'language', entry: 'language_entry', requires: ['platform']},
         {...base, id: 'preos', abi: 1, role: 'entry', entry: 'preos_entry', requires: ['language']},
     ];
     definitions.forEach(p => writeFileSync(join(root, `${p.id}.json`), JSON.stringify(p)));

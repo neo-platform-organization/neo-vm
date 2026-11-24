@@ -20,6 +20,11 @@ typedef enum { NEO_RESOURCE_STREAM=1, NEO_RESOURCE_SURFACE, NEO_RESOURCE_ROOT,
 typedef struct { uint64_t owner, generation; uint32_t slot, kind; } neo_handle;
 typedef enum { NEO_INPUT_KEY, NEO_INPUT_TEXT, NEO_INPUT_POINTER, NEO_INPUT_BUTTON,
                NEO_INPUT_WHEEL, NEO_INPUT_FOCUS, NEO_INPUT_RESIZE, NEO_INPUT_CLOSE } neo_input_kind;
+/* Portable physical key codes already used by all three adapters. Text is
+   delivered separately as UTF-8; these names are for navigation/editing. */
+enum { NEO_KEY_ESCAPE=1, NEO_KEY_BACKSPACE=14, NEO_KEY_TAB=15, NEO_KEY_ENTER=28,
+       NEO_KEY_A=30, NEO_KEY_V=47, NEO_KEY_F6=64, NEO_KEY_F7=65, NEO_KEY_HOME=0x147, NEO_KEY_UP=0x148, NEO_KEY_LEFT=0x14b,
+       NEO_KEY_RIGHT=0x14d, NEO_KEY_END=0x14f, NEO_KEY_DOWN=0x150, NEO_KEY_INSERT=0x152, NEO_KEY_DELETE=0x153 };
 typedef struct {
     neo_input_kind kind;
     neo_handle surface;
@@ -54,6 +59,8 @@ typedef struct {
 } neo_capabilities;
 typedef struct { uint32_t page_size, processors, word_bits; uint64_t clock_resolution_ns; } neo_machine;
 typedef enum { NEO_RENDER_AUTO, NEO_RENDER_SOFTWARE, NEO_RENDER_OPENGL } neo_renderer;
+typedef struct { char name[512]; uint64_t bytes; bool directory; } neo_directory_entry;
+typedef enum { NEO_DIRECTORY_CONFIG, NEO_DIRECTORY_DATA } neo_directory_kind;
 typedef struct { uint32_t rate, channels; bool capture; } neo_audio_format;
 typedef struct { uint64_t frames, starvations; } neo_audio_stats;
 
@@ -87,6 +94,10 @@ typedef struct {
     neo_status (*clipboard)(void *, void **);
     neo_status (*position)(void *, void *, int32_t, int32_t);
     void (*destroy)(void *);
+    neo_status (*appearance)(void *, bool *);
+    neo_status (*user_directory)(void *, neo_directory_kind, bool, char *, size_t);
+    neo_status (*directory_list)(void *,void *,neo_directory_entry *,size_t,size_t *);
+    neo_status (*file_read)(void *,void *,const char *,void *,size_t,size_t *);
 } neo_service_backend;
 
 /* The caller owns the instance. Backend context is transferred on successful
@@ -96,9 +107,16 @@ typedef struct {
 neo_status neo_services_open(const neo_service_backend *, void *, neo_capabilities, neo_services **);
 void neo_services_close(neo_services *);
 neo_capabilities neo_services_capabilities(const neo_services *);
+/* Optional host appearance preference. Unsupported platforms report Light
+   through the output and NEO_UNSUPPORTED; callers may choose explicitly. */
+neo_status neo_services_appearance(neo_services *, bool *dark);
+neo_status neo_services_user_directory(neo_services *, neo_directory_kind, bool, char *, size_t);
 uint64_t neo_services_clock(neo_services *);
 neo_status neo_services_entropy(neo_services *, void *, size_t);
 neo_status neo_services_memory_stream(neo_services *, unsigned, const void *, size_t, neo_handle *);
+/* Trusted observer of an owned memory stream. Does not consume input, submit
+   requests, or expose a borrowed pointer. Offset is from the stream start. */
+neo_status neo_services_memory_read(neo_services *, neo_handle, size_t, void *, size_t, size_t *);
 neo_status neo_services_adopt(neo_services *, neo_resource_kind, unsigned, void *, neo_handle *);
 neo_status neo_services_revoke(neo_services *, neo_handle);
 neo_status neo_services_submit(neo_services *, neo_handle, neo_io_kind, const void *, size_t, uint64_t, uint64_t *);
@@ -135,6 +153,8 @@ neo_status neo_services_root(neo_services *, const char *, unsigned, neo_handle 
 neo_status neo_services_store_read(neo_services *, neo_handle, const char *, void *, size_t, size_t *, uint64_t *);
 neo_status neo_services_store_replace(neo_services *, neo_handle, const char *, uint64_t, const void *, size_t, uint64_t *);
 neo_status neo_services_store_list(neo_services *, neo_handle, char *, size_t);
+neo_status neo_services_directory_list(neo_services *,neo_handle,neo_directory_entry *,size_t,size_t *);
+neo_status neo_services_file_read(neo_services *,neo_handle,const char *,void *,size_t,size_t *);
 neo_status neo_services_store_delete(neo_services *, neo_handle, const char *, uint64_t, uint64_t *);
 neo_status neo_services_store_submit(neo_services *, neo_handle, const char *, neo_io_kind,
                                       uint64_t, const void *, size_t, uint64_t, uint64_t *);

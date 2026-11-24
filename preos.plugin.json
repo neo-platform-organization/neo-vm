@@ -1,0 +1,50 @@
+{
+  "format": "neo.plugin/1",
+  "id": "neo.preos",
+  "version": 1,
+  "collection": "surface",
+  "kind": "native",
+  "role": "entry",
+  "entry": "neo_depth_main",
+  "requires": [
+    "neo.language"
+  ],
+  "sources": [
+    "neo-vm/common/hosted.c",
+    "neo-vm/common/lattice.c",
+    "neo-vm/common/events.c",
+    "neo-vm/common/presentation.c",
+    "neo-vm/common/ports.c",
+    "neo-vm/common/launch.c",
+    "neo-vm/common/library.c",
+    "neo-vm/common/launcher.c",
+    "neo-vm/common/task.c",
+    "neo-vm/common/ui.c",
+    "neo-vm/common/manager.c"
+  ],
+  "targets": {
+    "x86_64/Windows": {
+      "sources": [
+        "neo-vm/common/exercise.c",
+        "neo-vm/common/ports_test.c",
+        "neo-vm/common/services_test.c"
+      ]
+    },
+    "x86_64/Linux": {
+      "sources": [
+        "neo-vm/common/exercise.c",
+        "neo-vm/common/ports_test.c",
+        "neo-vm/common/services_test.c"
+      ]
+    },
+    "x86_64/x86_64": {
+      "requires": [
+        "neo.image.exercise"
+      ]
+    }
+  },
+  "abi": 1,
+  "includes": [
+    "neo-vm/common"
+  ]
+}

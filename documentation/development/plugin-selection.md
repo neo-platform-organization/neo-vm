@@ -36,8 +36,10 @@ The current catalog contains:
 
 | ID | Material | Dependency |
 | --- | --- | --- |
-| neo.platform | Target-specific allocation, execution, console, resource and device support | None |
-| neo.language | Graph engine, Weft translation, and Knight/native compilation | neo.platform |
+| neo.services | Generic resource and console helpers in the surface | None |
+| neo.platform | Target-specific allocation, execution, console, resource and device support | neo.services |
+| neo.cpu.x86_64 | Native instruction encoding and relocations in depth | None |
+| neo.language | Graph engine, Weft translation, and Knight/native compilation | neo.platform, neo.cpu.x86_64 |
 | neo.preos | CLI, REPL, launcher mechanisms, and acceptance harnesses | neo.language |
 | neo.image.exercise | Canonical exercise graph as data | neo.language |
 
@@ -88,7 +90,7 @@ not a new executable syntax for Warp, Weft, or Knight. A native bundle might be:
 
 The manifest sits at its bundle root beside the declared relative payloads.
 Native roles platform, language, and entry also name an entry symbol and its
-interface ABI. Current supported interface ABIs are platform 2, language 1,
+interface ABI. Current supported interface ABIs are platform 6, language 4,
 and preOS entry 1. A native library contributes selected support code without
 introducing another top-level entry point.
 
@@ -145,5 +147,15 @@ ranges, authenticate remote catalogs, or offer a graphical configuration screen.
 Source/include paths currently exclude whitespace and Make/shell syntax; the
 relative directory segment __parent__ is reserved for standalone object paths.
 
-The executable's small surface installs only its generated platform, language,
+The executable installs its generated platform, language,
 and preOS entries. There is no mandatory combined whole-runtime provider.
+
+## Corrected surface ownership
+
+Generic complexity belongs in the surface. Language and preOS manifests now
+live at the surface root, with collection surface, and compile neo-vm/language
+and neo-vm/common. neo.services supplies generic service and console helpers;
+neo.platform depends on it. Depth supplies target-specific adapters.
+neo.language also requires neo.cpu.x86_64, whose instruction encoder lives in
+depth/cpu/x86_64.c. The compiler calls the surface machine.h contract and uses
+opaque relocation handles. See cpu-backend.md and three-repositories.md.

@@ -6,7 +6,7 @@
 /* Native, trusted plugin ABI. No allocator, page, clock, OS or device SDK
    implementation belongs in the surface VM. Structures must stay valid for
    the entire process; hot replacement while resources exist is unsupported. */
-enum { NEO_DEPTH_ABI=2 };
+enum { NEO_DEPTH_ABI=6 };
 typedef struct {
     uint32_t abi;
     size_t bytes;
@@ -16,7 +16,7 @@ typedef struct {
     void *(*calloc_bytes)(size_t, size_t);
     void *(*realloc_bytes)(void *, size_t);
     void (*free_bytes)(void *);
-    const char *(*execute)(const unsigned char *, size_t, int32_t *, int64_t *);
+    const char *(*execute)(const unsigned char *, size_t, int32_t *, size_t, int64_t *);
     int (*worker)(const char *);
     void (*begin)(void);
     void (*end)(void);
@@ -27,6 +27,8 @@ typedef struct {
     neo_status (*console_open)(neo_console **);
     void (*console_close)(neo_console *);
     const char *(*read_line)(neo_console *, char *, size_t, bool *, neo_platform_idle *, void *);
+    const char *(*arguments)(int *,char ***);
+    FILE *(*file_open)(const char *,const char *);
 } neo_depth_plugin;
 
 /* Optional platform component selected by the VM build configuration. */

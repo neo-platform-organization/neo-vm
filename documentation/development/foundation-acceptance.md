@@ -1,5 +1,10 @@
 # Language foundation acceptance
 
+Historical bounded checkpoint. The active F1-F9 work is tracked in
+[foundation milestones](foundation-milestones.md), with current semantics and
+unfinished v1 requirements in the [language contract](../../../neo-image/documentation/language-v1.md).
+The earlier acceptance below does not establish language completion.
+
 Platform update, 2026-11-21: Windows/headless presentation, normalized
 input, asynchronous transport, managed byte storage, and loopback
 networking now have initial implementations. See [platform services](../reference/platform-services.md)

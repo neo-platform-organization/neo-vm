@@ -10,7 +10,11 @@ assert.ifError(information.error); assert.equal(information.status, 0);
 assert.ok(information.stdout.replaceAll('\r', '').includes('included ' + (selection.plugins.map(p => p.id).join(' ') || 'none') + '\n'),
     'Executable does not match the selected plugins');
 if (roles.includes('entry')) {
-    const result = spawnSync(process.execPath, [resolve(depth, 'tools/regression.mjs'), resolve(exe), resolve(image)],
+    const conformance = spawnSync(process.execPath, [resolve('tools/conformance.mjs'),resolve(exe)],{stdio:'inherit',windowsHide:true});
+    assert.ifError(conformance.error); assert.equal(conformance.status,0);
+    const bundle = spawnSync(process.execPath, [resolve('tools/test-bundle.mjs'),resolve(depth)],{stdio:'inherit',windowsHide:true});
+    assert.ifError(bundle.error); assert.equal(bundle.status,0);
+    const result = spawnSync(process.execPath, [resolve('tools/regression.mjs'), resolve(exe), resolve(image)],
         {stdio: 'inherit', windowsHide: true});
     if (result.error) throw result.error;
     process.exitCode = result.status ?? 1;

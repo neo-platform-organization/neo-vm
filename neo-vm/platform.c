@@ -1,4 +1,5 @@
 #include "depth.h"
+#include <string.h>
 
 static const neo_depth_plugin *neo_depth_active;
 const char *neo_depth_validate(const neo_depth_plugin *plugin) {
@@ -33,9 +34,18 @@ void *neo_platform_realloc(void *memory, size_t bytes) {
     const neo_depth_plugin *p=neo_depth_current(); return p ? p->realloc_bytes(memory,bytes) : NULL;
 }
 void neo_platform_free(void *memory) { const neo_depth_plugin *p=neo_depth_current(); if (p) { p->free_bytes(memory); } }
-const char *neo_native_execute(const unsigned char *code, size_t length, int32_t *slots, int64_t *result) {
+const char *neo_platform_arguments(int *argc,char ***argv) {
     const neo_depth_plugin *p=neo_depth_current();
-    return p ? p->execute(code,length,slots,result) : "depth execution unavailable";
+    return p && p->arguments ? p->arguments(argc,argv) : NULL;
+}
+FILE *neo_platform_file_open(const char *path,const char *mode) {
+    const neo_depth_plugin *p=neo_depth_current();
+    if (!path || !mode || (strcmp(mode,"rb") && strcmp(mode,"wb"))) { return NULL; }
+    return p && p->file_open ? p->file_open(path,mode) : fopen(path,mode);
+}
+const char *neo_native_execute(const unsigned char *code, size_t length, int32_t *slots, size_t words, int64_t *result) {
+    const neo_depth_plugin *p=neo_depth_current();
+    return p ? p->execute(code,length,slots,words,result) : "depth execution unavailable";
 }
 int neo_native_worker(const char *text) { const neo_depth_plugin *p=neo_depth_current(); return p ? p->worker(text) : 1; }
 void neo_native_begin(void) { const neo_depth_plugin *p=neo_depth_current(); if (p) { p->begin(); } }
