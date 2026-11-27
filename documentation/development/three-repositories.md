@@ -1,6 +1,6 @@
 # Surface, depth, and image repositories
 
-The repositories are independent siblings: neo, depth, and neo-image.
+The repositories are independent siblings: neo-vm, depth, and neo-image.
 The canonical live image is ../neo-image/neo-os/image.neo, never a build copy.
 
 ## Responsibility

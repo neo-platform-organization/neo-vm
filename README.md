@@ -5,15 +5,15 @@ each other, not nested or embedded as submodules:
 
 | Repository | Local directory | Responsibility |
 | --- | --- | --- |
-| [neo](https://github.com/neo-platform-organization/neo) | neo/ | General VM: graph, languages, JIT, services, and preOS |
+| [neo-vm](https://github.com/neo-platform-organization/neo-vm) | neo-vm/ | General VM: graph, languages, JIT, services, and preOS |
 | [neo-depth](https://github.com/neo-platform-organization/neo-depth) | depth/ | Specific OS, CPU, device, and graphics support |
 | [neo-image](https://github.com/neo-platform-organization/neo-image) | neo-image/ | Live image, programs, application state, and image-side behavior |
 
 ```text
-git clone https://github.com/neo-platform-organization/neo.git neo
+git clone https://github.com/neo-platform-organization/neo-vm.git neo-vm
 git clone https://github.com/neo-platform-organization/neo-depth.git depth
 git clone https://github.com/neo-platform-organization/neo-image.git neo-image
-cd neo
+cd neo-vm
 make test TARGET=x86_64/Windows
 ```
 
