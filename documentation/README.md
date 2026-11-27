@@ -7,6 +7,7 @@ These guides describe the current foundation snapshot. Guides for retired
 runtimes have been removed; Git history preserves earlier implementations.
 
 - [Build](development/build.md): dependencies, Make targets, and output paths.
+- [Coined terms](coined/README.md): interpretive neutrality and generative coherence.
 - [Active foundation milestones](development/foundation-milestones.md): F1-F9 audit, gates, service exposure and conformance.
 - [CPU backend](development/cpu-backend.md): compiler operations, native encoding, and relocations.
 - [Launch and language milestones](development/launch-milestones.md): active implementation sequence and language completion gates.
