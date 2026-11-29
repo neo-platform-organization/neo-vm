@@ -1,6 +1,9 @@
 #ifndef NEO_LANGUAGE_BINDINGS_H
 #define NEO_LANGUAGE_BINDINGS_H
 #define neo_session_compilation_info neo_language_impl_neo_session_compilation_info
+#define neo_session_value_limit neo_language_impl_neo_session_value_limit
+#define neo_session_source_limit neo_language_impl_neo_session_source_limit
+#define neo_session_memory_limit neo_language_impl_neo_session_memory_limit
 #define neo_run neo_language_impl_neo_run
 #define neo_roundtrip neo_language_impl_neo_roundtrip
 #define neo_snapshot neo_language_impl_neo_snapshot

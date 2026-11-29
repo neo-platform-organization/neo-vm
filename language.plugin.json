@@ -24,7 +24,7 @@
     },
     "x86_64/x86_64": {}
   },
-  "abi": 4,
+  "abi": 10,
   "includes": [
     "neo-vm/language"
   ]

@@ -16,7 +16,7 @@ Surface code:
 - neo-vm/common: generic resource handling, console editing, events, I/O ports,
   presentation, CLI/REPL, launch mechanisms, and acceptance harnesses.
 - neo-vm public contracts and validated component registration.
-- tools/regression.mjs and regression-data.json: language/runtime regression suite.
+- tools/checks.py and fixtures/: public language/runtime regression suite.
 
 Depth code:
 
@@ -50,4 +50,6 @@ cross-repository migration the working depth checkout is required; the old
 published revision does not contain the matching manifest changes.
 
 The image repository owns programs, application state, and GUI policy.
-The foundation snapshot and whitepaper remain unchanged.
+The foundation snapshot remains historical. The whitepaper was rewritten at the
+user's request on 2026-11-29 as a philosophical introduction; implementation
+claims and acceptance evidence remain in the runtime documentation.

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 -240 720 720" role="img" aria-labelledby="title desc">
+  <title id="title">neo</title>
+  <desc id="desc">A minimal neo wordmark made of connected graph nodes. Black on a transparent background.</desc>
+
+  <!-- All three letters use the same edge weight and node size. -->
+  <g fill="none" stroke="black" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 80 176 V 124 C 80 44 200 44 200 124 V 176"/>
+    <path d="M 290 120 H 410 A 60 60 0 1 0 392.43 162.43"/>
+    <circle cx="560" cy="120" r="60"/>
+  </g>
+
+  <!-- Nodes sit only at endpoints and junctions, without an extra symbol. -->
+  <g fill="black">
+    <circle cx="80" cy="176" r="8"/>
+    <circle cx="140" cy="64" r="8"/>
+    <circle cx="200" cy="176" r="8"/>
+
+    <circle cx="290" cy="120" r="8"/>
+    <circle cx="410" cy="120" r="8"/>
+    <circle cx="392.43" cy="162.43" r="8"/>
+
+    <circle cx="560" cy="60" r="8"/>
+    <circle cx="611.96" cy="150" r="8"/>
+    <circle cx="508.04" cy="150" r="8"/>
+  </g>
+</svg>

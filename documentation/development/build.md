@@ -11,11 +11,12 @@ flags, target paths, linking, and tests.
 On Windows, use the MSYS2 UCRT64 GCC toolchain and GNU Make. Its Make
 executable is named `mingw32-make`; substitute that for `make` below.
 Windows recipes explicitly use cmd.exe, regardless of an installed sh.
-Node.js runs the regression driver, standalone source embedding, and boot tests. The driver starts
-processes directly; it does not invoke a shell or compile the VM.
+Python 3.10 or later runs configuration, regression checks, source embedding and
+boot tests. The tools use the standard library and start processes directly.
+Make owns compilation. The VM and platform adapters use C and assembly.
 
-Full hosted test profiles also run tools/conformance.mjs: an independent public
-CLI contract suite for the supported language baseline, including malformed
+Full hosted test profiles run tools/checks.py against fixed public CLI contract
+fixtures for the supported language baseline, including malformed
 UTF-8 rejection in Warp and Weft. This is an F1/F2 foundation gate, not a claim
 that the v1 language or all target profiles are complete. See
 [foundation milestones](foundation-milestones.md).
@@ -62,7 +63,10 @@ make -B OPT=-O0
 ```
 
 Default flags are C17, -O3, and strict warnings treated as errors.
-CC, CPPFLAGS, CFLAGS, OPT, LDFLAGS, LDLIBS, and NODE can be overridden.
+CC, CPPFLAGS, CFLAGS, OPT, LDFLAGS, LDLIBS, and PYTHON can be overridden.
+PYTHON defaults to python on Windows and python3 on Linux. Set PYTHON to a full
+interpreter path when it is not available on PATH. No Node.js or C++ compiler is
+required. The standalone target uses Python on the Linux build host.
 Use -B after changing compiler or flags to force recompilation. Source,
 header, and Makefile changes trigger an ordinary rebuild automatically.
 Standalone builds use intermediate object files. Executable names remain neo.exe, neo, or neo.bin for the selected target.
@@ -116,7 +120,7 @@ make TARGET=x86_64 BOOT_MODE=surface
 
 On Windows the same Makefile delegates Linux and standalone builds to WSL
 Debian; WSL_DISTRO selects another distribution. Linux requires GCC, Make,
-Node.js, libseccomp, X11, OpenGL, and ALSA development packages. Standalone
+Python 3, libseccomp, X11, OpenGL, and ALSA development packages. Standalone
 builds also require GNU-EFI, binutils, mtools, dosfstools, and xorriso.
 Boot tests use QEMU x86 and OVMF. GNU-EFI notices accompany build artifacts.
 
@@ -154,7 +158,7 @@ the selected profile; a bootstrap-only profile runs its own smoke checks.
 
 The selected CPU component is neo.cpu.x86_64. Its encoder is in depth/cpu; the surface compiler uses machine.h. See [CPU backend](cpu-backend.md).
 
-The current language ABI is 4. Rebuild matching native components after the
+The current language ABI is 10. Rebuild matching native components after the
 value-buffer and staging-layout change. See [milestone checkpoint](milestone-checkpoint.md)
 for explicit store grants, checkpoint/resume, and image-library CLI commands.
 

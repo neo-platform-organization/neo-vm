@@ -3,10 +3,13 @@
 #include "jit.h"
 #include "weft.h"
 /* Surface-owned versioned language contract. Implementations are trusted native plugins. */
-enum { NEO_LANGUAGE_ABI=4 };
+enum { NEO_LANGUAGE_ABI=10 };
 typedef struct {
     uint32_t abi; size_t bytes;
     void (*neo_session_compilation_info)(const neo_session *,neo_compilation_info *);
+    const char * (*neo_session_value_limit)(neo_session *,size_t);
+    const char * (*neo_session_source_limit)(neo_session *,size_t);
+    const char * (*neo_session_memory_limit)(neo_session *,size_t);
     const char * (*neo_run)(const char *source, const neo_code_platform *platform, int32_t *result);
     const char * (*neo_roundtrip)(const char *source, const neo_code_platform *platform, int32_t *result);
     const char * (*neo_snapshot)(const char *source, const neo_code_platform *platform, char *output, size_t capacity);
@@ -14,16 +17,16 @@ typedef struct {
     void (*neo_session_entry)(const neo_session *, char [64], char [64]);
     const char * (*neo_session_package_image)(const neo_session *, const char *, char *, size_t);
     const char * (*neo_session_arguments)(neo_session *, const char *, const char *const *, size_t);
-    void (*neo_session_io)(neo_session *, neo_io_sink *, void *);
-    void (*neo_session_schedule)(neo_session *, neo_deferred_sink *, void *);
+    const char *(*neo_session_io)(neo_session *, neo_io_sink *, void *);
+    const char *(*neo_session_schedule)(neo_session *, neo_deferred_sink *, void *);
     const char * (*neo_session_grant_buffer)(neo_session *, const char *, neo_buffer_sink *, void *);
     const char * (*neo_session_object_package)(const neo_session *, const char *, char [64]);
     const char * (*neo_session_clone)(neo_session **session, uint64_t revision, const char *prototype, const char *name);
     const char * (*neo_session_delete)(neo_session **session, uint64_t revision, const char *name);
     const char * (*neo_session_open)(const char *source, neo_session **session);
-    void (*neo_session_close)(neo_session *session);
-    void (*neo_session_grant_document)(neo_session *session, int32_t *document, unsigned rights);
-    void (*neo_session_document_sink)(neo_session *, neo_document_sink *, void *);
+    const char *(*neo_session_close)(neo_session *session);
+    const char *(*neo_session_grant_document)(neo_session *session, int32_t *document, unsigned rights);
+    const char *(*neo_session_document_sink)(neo_session *, neo_document_sink *, void *);
     const char * (*neo_session_authorize_import)(neo_session *session, const char *object, const char *alias, bool allow);
     const char * (*neo_session_grant_package_document)(neo_session *session, const char *package, int32_t *document, unsigned rights);
     uint64_t (*neo_session_revision)(const neo_session *session);

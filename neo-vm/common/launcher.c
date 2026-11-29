@@ -255,9 +255,9 @@ int neo_launcher_command(int argc,char **argv,const neo_code_platform *platform)
                 if (!valid) { status=NEO_INVALID; }
                 else {
                     const neo_launch_profile *profile=&config->profiles[index];
-                    const char *args[NEO_PROGRAM_ARGUMENTS]; neo_launch_store stores[NEO_PROFILE_STORES];
+                    const char *args[NEO_PROGRAM_ARGUMENTS]; neo_launch_grant stores[NEO_PROFILE_STORES];
                     for (size_t i=0;i<profile->argument_count;++i) { args[i]=profile->arguments[i]; }
-                    for (size_t i=0;i<profile->store_count;++i) { stores[i]=(neo_launch_store){profile->stores[i].name,profile->stores[i].path,profile->stores[i].rights}; }
+                    for (size_t i=0;i<profile->store_count;++i) { stores[i]=(neo_launch_grant){profile->stores[i].name,profile->stores[i].path,profile->stores[i].rights,NEO_QUERY_NONE}; }
                     if (!strcmp(arguments[0],"plan")) {
                         neo_session *session=NULL; char receiver[64],selector[64],package[64];
                         const char *failure=neo_program_open(source,*profile->program ? profile->program : NULL,args,profile->argument_count,profile->full,&session,receiver,selector,package);

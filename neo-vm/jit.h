@@ -6,11 +6,13 @@
 
 enum { NEO_DEFERRED_LIMIT=8, NEO_DEFERRED_WORDS=1+NEO_DEFERRED_LIMIT*8,
        NEO_NATIVE_CODE_LIMIT=65536, NEO_TRACE_LIMIT=512, NEO_MAX_ARGUMENTS=4, NEO_GRAPH_CELLS=2048,
-       NEO_VALUE_CAPACITY=1024, NEO_TEXT_WORDS=((8+2*NEO_VALUE_CAPACITY+15)/16)*4,
+       NEO_VALUE_CAPACITY=1024, NEO_IO_BYTES=(NEO_VALUE_CAPACITY-2)/2,
+       NEO_TEXT_WORDS=((8+2*NEO_VALUE_CAPACITY+15)/16)*4,
        NEO_TEXT_FRAMES=48, NEO_PROGRAM_ARGUMENTS=16,
-       NEO_VALUE_RECORDS=NEO_GRAPH_CELLS+NEO_TEXT_FRAMES*(NEO_MAX_ARGUMENTS+1)+1+NEO_DEFERRED_LIMIT+NEO_PROGRAM_ARGUMENTS,
-       NEO_NATIVE_PREFIX=NEO_GRAPH_CELLS+4+NEO_MAX_ARGUMENTS+2*NEO_TRACE_LIMIT+NEO_DEFERRED_WORDS,
-       NEO_NATIVE_SLOTS=NEO_NATIVE_PREFIX+NEO_VALUE_RECORDS*NEO_TEXT_WORDS };
+       NEO_VALUE_RECORDS=NEO_GRAPH_CELLS+NEO_TEXT_FRAMES*(NEO_MAX_ARGUMENTS+1)+1+NEO_DEFERRED_LIMIT+NEO_PROGRAM_ARGUMENTS+1,
+       NEO_ACTIVATION_BYTES=16*1024*1024,
+       NEO_NATIVE_PREFIX=NEO_GRAPH_CELLS+4+NEO_MAX_ARGUMENTS+2*NEO_TRACE_LIMIT+NEO_DEFERRED_WORDS+9+5*NEO_TEXT_WORDS,
+       NEO_NATIVE_SLOTS=NEO_NATIVE_PREFIX+NEO_VALUE_RECORDS*NEO_TEXT_WORDS+NEO_ACTIVATION_BYTES/4 };
 typedef struct {
     const char *(*execute)(const unsigned char *, size_t, int32_t *, size_t, int64_t *);
 } neo_code_platform;
@@ -20,7 +22,23 @@ const char *neo_roundtrip(const char *source, const neo_code_platform *platform,
 const char *neo_snapshot(const char *source, const neo_code_platform *platform,
                          char *output, size_t capacity);
 typedef struct neo_session neo_session;
-typedef struct { size_t cells, value_records, staging_words, code_bytes; } neo_compilation_info;
+typedef struct {
+    size_t cells, value_records, staging_words, code_bytes;
+    size_t live_value_bytes, live_value_limit;
+    size_t source_atom_bytes, source_atom_limit;
+    uint64_t compile_attempts, cache_hits;
+    size_t runtime_bytes,runtime_peak,runtime_limit;
+    size_t activation_words,activation_depth;
+} neo_compilation_info;
+
+/* Host policy, not image authority. A rejected limit leaves the policy intact.
+   Counts cover owned live payloads, excluding staging and candidate sessions. */
+const char *neo_session_value_limit(neo_session *session,size_t bytes);
+const char *neo_session_source_limit(neo_session *session,size_t bytes);
+/* Shared by this live session and its temporary graph/compiler candidates.
+   Includes allocation headers, owned templates and staging, not host workers,
+   service resources, caller buffers, C stacks or allocator-internal overhead. */
+const char *neo_session_memory_limit(neo_session *session,size_t bytes);
 /* Last prepared compilation, including inert entry preparation at open.
    Does not execute code or expose native addresses or authority. */
 void neo_session_compilation_info(const neo_session *,neo_compilation_info *);
@@ -45,7 +63,7 @@ typedef struct {
     const char *package, *channel, *object, *selector;
     bool write;
     size_t length;
-    unsigned char bytes[64];
+    unsigned char bytes[NEO_IO_BYTES];
     neo_store_operation store;
     const char *key;
     uint64_t expected;
@@ -53,7 +71,7 @@ typedef struct {
 /* Accept the whole request batch without doing external I/O, or change nothing.
    Requests/payloads are borrowed. No callback may reenter the session. */
 typedef const char *neo_io_sink(void *, uint64_t, const neo_io_message *, size_t);
-void neo_session_io(neo_session *, neo_io_sink *, void *);
+const char *neo_session_io(neo_session *, neo_io_sink *, void *);
 typedef struct {
     const char *object, *selector;
     uint32_t delay_ms;
@@ -63,7 +81,7 @@ typedef struct {
 /* Host sink accepts the entire batch or leaves its queue unchanged.
    Borrowed requests are valid only during the callback. Do not reenter the session. */
 typedef const char *neo_deferred_sink(void *, uint64_t, const neo_deferred *, size_t);
-void neo_session_schedule(neo_session *, neo_deferred_sink *, void *);
+const char *neo_session_schedule(neo_session *, neo_deferred_sink *, void *);
 typedef struct { bool present; int32_t offset, count, rgba; } neo_buffer_command;
 typedef const char *neo_buffer_sink(void *, const neo_buffer_command *, size_t);
 const char *neo_session_grant_buffer(neo_session *, const char *, neo_buffer_sink *, void *);
@@ -72,14 +90,17 @@ const char *neo_session_clone(neo_session **session, uint64_t revision,
                                const char *prototype, const char *name);
 const char *neo_session_delete(neo_session **session, uint64_t revision, const char *name);
 const char *neo_session_open(const char *source, neo_session **session);
-void neo_session_close(neo_session *session);
+/* Close and host policy/binding setters return a status. A pinned active send
+   rejects mutation with "session is executing"; a rejected close retains all
+   ownership, so borrowed service contexts must remain alive. */
+const char *neo_session_close(neo_session *session);
 enum { NEO_DOCUMENT_READ=1, NEO_DOCUMENT_WRITE=2 };
 /* Trusted host only. Storage must outlive the grant. NULL revokes it. */
-void neo_session_grant_document(neo_session *session, int32_t *document, unsigned rights);
+const char *neo_session_grant_document(neo_session *session, int32_t *document, unsigned rights);
 /* Optional durable commit. Runs before graph publication; do not reenter.
    A failure must leave the previous durable value intact or report uncertainty. */
 typedef const char *neo_document_sink(void *, int32_t);
-void neo_session_document_sink(neo_session *, neo_document_sink *, void *);
+const char *neo_session_document_sink(neo_session *, neo_document_sink *, void *);
 const char *neo_session_authorize_import(neo_session *session, const char *object,
                                           const char *alias, bool allow);
 const char *neo_session_grant_package_document(neo_session *session, const char *package,

@@ -3,12 +3,14 @@
 #include "jit.h"
 #include "services.h"
 enum { NEO_PORT_CHANNELS=32, NEO_PORT_REQUESTS=32 };
+_Static_assert(NEO_IO_BYTES*2+2<=NEO_VALUE_CAPACITY,"binary completions fit a value token");
 typedef struct {
     bool active;
     char package[64], name[64];
     neo_handle handle;
     unsigned rights;
     uint64_t generation;
+    neo_service_query query;
 } neo_port_channel;
 typedef struct {
     bool active, write;
@@ -16,7 +18,7 @@ typedef struct {
     uint64_t native, revision, generation, deadline;
     size_t channel, length, offset;
     char object[64], selector[64];
-    unsigned char bytes[64];
+    unsigned char bytes[NEO_IO_BYTES];
     neo_store_operation store;
     char key[64];
     uint64_t expected, store_revision;
@@ -30,6 +32,7 @@ typedef struct {
     uint32_t sequence;
 } neo_ports;
 neo_status neo_ports_bind(neo_ports *, const char *, const char *, neo_handle, unsigned);
+neo_status neo_ports_bind_query(neo_ports *,const char *,const char *,neo_service_query);
 neo_status neo_ports_unbind(neo_ports *, const char *, const char *);
 const char *neo_ports_submit(void *, uint64_t, const neo_io_message *, size_t);
 const char *neo_ports_poll(neo_ports *, neo_session *, const neo_code_platform *);

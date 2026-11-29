@@ -1,0 +1,7 @@
+# Headers in this repository are compiled as C. The .h extension is ambiguous
+# to language detectors; it does not indicate a C++ implementation.
+*.h linguist-language=C
+*.inc linguist-language=C
+tools/vendor/** linguist-vendored
+neo-vm/common/ui_font.inc linguist-generated
+neo-vm/common/ui_theme.inc linguist-generated

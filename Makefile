@@ -27,7 +27,11 @@ endif
 ifeq ($(origin CC),default)
 CC := gcc
 endif
-NODE ?= node
+ifeq ($(OS),Windows_NT)
+PYTHON ?= python
+else
+PYTHON ?= python3
+endif
 WSL_DISTRO ?= Debian
 OPT ?= -O3
 WARNINGS := -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow -Wstrict-prototypes
@@ -44,13 +48,13 @@ PLUGIN_SOURCES :=
 PLUGIN_LIBS :=
 PLUGIN_ROLES :=
 else
-PLUGIN_PLAN := $(shell $(NODE) tools/plugins.mjs emit "$(TARGET)" "$(CONFIG)" "$(CATALOG)" "$(OUT)")
+PLUGIN_PLAN := $(shell "$(PYTHON)" tools/plugins.py emit "$(TARGET)" "$(CONFIG)" "$(CATALOG)" "$(OUT)")
 ifneq ($(PLUGIN_PLAN),ok)
 $(error VM plugin selection failed; run make configure or inspect CONFIG and CATALOG)
 endif
 include $(OUT)/plugins.mk
 CPPFLAGS += $(addprefix -I,$(PLUGIN_INCLUDE_DIRS))
-BUILT_PROFILE := $(shell $(NODE) -e "try{process.stdout.write(require('fs').readFileSync(process.argv[1],'utf8'))}catch{}" "$(OUT)/built-profile")
+BUILT_PROFILE := $(shell "$(PYTHON)" -c "from pathlib import Path; p=Path('$(OUT)/built-profile'); print(p.read_text() if p.exists() else '',end='')")
 ifneq ($(BUILT_PROFILE),$(PLUGIN_KEY))
 .PHONY: force-profile
 $(EXE) $(OUT)/neo.elf $(OUT)/obj/selection.o: force-profile
@@ -87,30 +91,30 @@ else
 	mkdir -p "$(OUT)"
 endif
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(COMMON) $(LDFLAGS) $(PLUGIN_LIBS) $(LDLIBS) -o "$@"
-	$(NODE) -e "require('fs').writeFileSync(process.argv[1],process.argv[2])" "$(OUT)/built-profile" "$(PLUGIN_KEY)"
+	"$(PYTHON)" -c "from pathlib import Path; Path('$(OUT)/built-profile').write_text('$(PLUGIN_KEY)')"
 ifeq ($(OS),Windows_NT)
 	icacls "$@" /grant "*S-1-15-2-1:(RX)"
 endif
 test: all
-	$(NODE) tools/test-plugins.mjs "$(MAKE)"
-	$(NODE) tools/test-build.mjs "$(EXE)" "$(IMAGE)" "$(DEPTH_DIR)" $(PLUGIN_ROLES)
+	"$(PYTHON)" tools/test_plugins.py "$(MAKE)"
+	"$(PYTHON)" tools/test_build.py "$(EXE)" "$(IMAGE)" "$(DEPTH_DIR)" $(PLUGIN_ROLES)
 run: all
 	"$(EXE)" run "$(IMAGE)"
 else ifeq ($(TARGET),x86_64/Linux)
 ifeq ($(OS),Windows_NT)
 .PHONY: $(EXE)
 $(EXE):
-	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) CONFIG=$(CONFIG) CATALOG=$(CATALOG) all
+	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) CONFIG=$(CONFIG) CATALOG=$(CATALOG) PYTHON=python3 all
 test run:
-	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) CONFIG=$(CONFIG) CATALOG=$(CATALOG) $@
+	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) CONFIG=$(CONFIG) CATALOG=$(CATALOG) PYTHON=python3 $@
 else
 $(EXE): $(COMMON) $(HEADERS) Makefile
 	mkdir -p "$(OUT)"
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(COMMON) $(LDFLAGS) $(PLUGIN_LIBS) $(LDLIBS) -o "$@"
-	$(NODE) -e "require('fs').writeFileSync(process.argv[1],process.argv[2])" "$(OUT)/built-profile" "$(PLUGIN_KEY)"
+	"$(PYTHON)" -c "from pathlib import Path; Path('$(OUT)/built-profile').write_text('$(PLUGIN_KEY)')"
 test: all
-	$(NODE) tools/test-plugins.mjs "$(MAKE)"
-	$(NODE) tools/test-build.mjs "$(EXE)" "$(IMAGE)" "$(DEPTH_DIR)" $(PLUGIN_ROLES)
+	"$(PYTHON)" tools/test_plugins.py "$(MAKE)"
+	"$(PYTHON)" tools/test_build.py "$(EXE)" "$(IMAGE)" "$(DEPTH_DIR)" $(PLUGIN_ROLES)
 run: all
 	"$(EXE)" run "$(IMAGE)"
 endif
@@ -121,9 +125,9 @@ BUNDLE_MANIFEST ?=
 ifeq ($(OS),Windows_NT)
 .PHONY: $(EXE)
 $(EXE):
-	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) BOOT_MODE=$(BOOT_MODE) SURFACE_OBJECT=$(SURFACE_OBJECT) BUNDLE_MANIFEST="$(BUNDLE_MANIFEST)" CONFIG=$(CONFIG) CATALOG=$(CATALOG) all
+	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) BOOT_MODE=$(BOOT_MODE) SURFACE_OBJECT=$(SURFACE_OBJECT) BUNDLE_MANIFEST="$(BUNDLE_MANIFEST)" CONFIG=$(CONFIG) CATALOG=$(CATALOG) PYTHON=python3 all
 test run:
-	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) BOOT_MODE=$(BOOT_MODE) SURFACE_OBJECT=$(SURFACE_OBJECT) BUNDLE_MANIFEST="$(BUNDLE_MANIFEST)" CONFIG=$(CONFIG) CATALOG=$(CATALOG) $@
+	wsl.exe -d $(WSL_DISTRO) --cd "$(subst /,\,$(CURDIR))" --exec make TARGET=$(TARGET) BOOT_MODE=$(BOOT_MODE) SURFACE_OBJECT=$(SURFACE_OBJECT) BUNDLE_MANIFEST="$(BUNDLE_MANIFEST)" CONFIG=$(CONFIG) CATALOG=$(CATALOG) PYTHON=python3 $@
 else
 EFI_FLAGS := -std=c17 -O2 -Wall -Wextra -Werror -Wno-unused-function -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns -fno-stack-protector -fpic -fshort-wchar -mno-red-zone -ffunction-sections -fdata-sections -DEFI_FUNCTION_WRAPPER -DNEO_FREESTANDING -DNEO_INTEGER_PROFILE -I/usr/include/efi -I/usr/include/efi/x86_64 -I$(OUT) -Ineo-vm $(addprefix -I,$(PLUGIN_INCLUDE_DIRS))
 EFI_SOURCES := $(filter-out $(OUT)/selection.c,$(COMMON))
@@ -132,7 +136,7 @@ EFI_OBJECTS := $(foreach source,$(EFI_SOURCES),$(OUT)/obj/$(subst ../,__parent__
 all: $(OUT)/neo.iso
 bundle:
 	mkdir -p "$(OUT)"
-	$(NODE) $(DEPTH_DIR)/tools/embed-image.mjs "$(if $(BUNDLE_IMAGE),$(BUNDLE_IMAGE),-)" "$(OUT)/image.inc" "$(SURFACE_OBJECT)" "$(BOOT_MODE)" "$(BUNDLE_MANIFEST)"
+	"$(PYTHON)" $(DEPTH_DIR)/tools/embed_image.py "$(if $(BUNDLE_IMAGE),$(BUNDLE_IMAGE),-)" "$(OUT)/image.inc" "$(SURFACE_OBJECT)" "$(BOOT_MODE)" "$(BUNDLE_MANIFEST)"
 $(foreach source,$(PLUGIN_EMBED_SOURCES),$(OUT)/obj/$(subst ../,__parent__/,$(source:.c=.o))): bundle
 define NEO_EFI_COMPILE
 $(OUT)/obj/$(subst ../,__parent__/,$(1:.c=.o)): $(1) $(HEADERS) Makefile
@@ -150,7 +154,7 @@ $(OUT)/neo.elf: $(EFI_OBJECTS) Makefile
 	ld -nostdlib --gc-sections -z defs -znocombreloc -T /usr/lib/elf_x86_64_efi.lds -shared -Bsymbolic /usr/lib/crt0-efi-x86_64.o $(EFI_OBJECTS) -L/usr/lib -lefi -lgnuefi -o "$@"
 $(EXE): $(OUT)/neo.elf
 	objcopy -j .text -j .sdata -j .data -j .dynamic -j .dynsym -j .rel -j .rela -j .reloc -j .rodata --target=efi-app-x86_64 "$<" "$@"
-	$(NODE) -e "require('fs').writeFileSync(process.argv[1],process.argv[2])" "$(OUT)/built-profile" "$(PLUGIN_KEY)"
+	"$(PYTHON)" -c "from pathlib import Path; Path('$(OUT)/built-profile').write_text('$(PLUGIN_KEY)')"
 $(OUT)/neo.iso: $(EXE)
 	mkdir -p "$(OUT)/iso-root"
 	cp /usr/share/doc/gnu-efi/copyright "$(OUT)/GNU-EFI-LICENSE.txt"
@@ -159,7 +163,7 @@ $(OUT)/neo.iso: $(EXE)
 	mcopy -i "$(OUT)/iso-root/boot.img" "$(EXE)" ::/EFI/BOOT/BOOTX64.EFI
 	xorriso -as mkisofs -quiet -R -J -V NEO -e boot.img -no-emul-boot -o "$@" "$(OUT)/iso-root"
 test: all
-	$(NODE) $(DEPTH_DIR)/tools/test-boot.mjs "$(OUT)" "$(BOOT_MODE)"
+	"$(PYTHON)" $(DEPTH_DIR)/tools/test_boot.py "$(OUT)" "$(BOOT_MODE)"
 run: all
 	qemu-system-x86_64 -machine q35 -m 512 -bios /usr/share/OVMF/OVMF_CODE_4M.fd -cdrom "$(OUT)/neo.iso" -serial stdio
 endif
@@ -185,9 +189,9 @@ endif
 .PHONY: configure plugins
 .PHONY: theme-assets
 theme-assets:
-	$(NODE) tools/theme.mjs assets/themes/nightash/colors.json neo-vm/common/ui_theme.inc
-neo-vm/common/ui_theme.inc: assets/themes/nightash/colors.json tools/theme.mjs
-	$(NODE) tools/theme.mjs $< $@
+	"$(PYTHON)" tools/theme.py assets/themes/nightash/colors.json neo-vm/common/ui_theme.inc
+neo-vm/common/ui_theme.inc: assets/themes/nightash/colors.json tools/theme.py
+	"$(PYTHON)" tools/theme.py $< $@
 FONT_TOOL := build/tools/bake-font$(if $(filter Windows_NT,$(OS)),.exe,)
 .PHONY: font-assets
 font-assets: $(FONT_TOOL)
@@ -200,6 +204,6 @@ else
 endif
 	$(CC) -std=c17 -O2 -w tools/bake-font.c -lm -o "$@"
 configure:
-	$(NODE) tools/plugins.mjs configure "$(TARGET)" "$(CONFIG)" "$(CATALOG)" "$(OUT)" $(CONFIGURE_ARGS)
+	"$(PYTHON)" tools/plugins.py configure "$(TARGET)" "$(CONFIG)" "$(CATALOG)" "$(OUT)" $(CONFIGURE_ARGS)
 plugins:
-	$(NODE) tools/plugins.mjs list "$(TARGET)" "$(CONFIG)" "$(CATALOG)" "$(OUT)"
+	"$(PYTHON)" tools/plugins.py list "$(TARGET)" "$(CONFIG)" "$(CATALOG)" "$(OUT)"

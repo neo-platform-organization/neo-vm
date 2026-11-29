@@ -85,7 +85,7 @@ const char *neo_program_open(const char *source, const char *object, const char 
 }
 
 int neo_program_run(const char *source, const char *object, const char *const *arguments, size_t count,
-    const neo_launch_store *stores, size_t store_count,
+    const neo_launch_grant *grants, size_t grant_count,
     const neo_launch_checkpoint *checkpoint,
     bool full, bool print_result, bool repl, bool execute, const neo_code_platform *platform) {
     neo_session *session=NULL;
@@ -125,10 +125,13 @@ int neo_program_run(const char *source, const char *object, const char *const *a
             status=neo_ports_bind(&ports,package,names[stream],handle,stream ? NEO_RIGHT_WRITE : NEO_RIGHT_READ);
         }
     }
-    for (size_t i=0; !failure && status==NEO_OK && i<store_count; ++i) {
-        neo_handle root;
-        status=neo_services_root(services,stores[i].path,stores[i].rights,&root);
-        if (status==NEO_OK) { status=neo_ports_bind(&ports,package,stores[i].name,root,stores[i].rights); }
+    for (size_t i=0; !failure && status==NEO_OK && i<grant_count; ++i) {
+        if (grants[i].query) { status=neo_ports_bind_query(&ports,package,grants[i].name,grants[i].query); }
+        else {
+            neo_handle root;
+            status=neo_services_root(services,grants[i].path,grants[i].rights,&root);
+            if (status==NEO_OK) { status=neo_ports_bind(&ports,package,grants[i].name,root,grants[i].rights); }
+        }
     }
     if (!failure && status!=NEO_OK) { failure=neo_status_name(status); }
     if (!failure) { neo_session_io(session,neo_ports_submit,&ports); neo_session_schedule(session,neo_events_schedule,&events); }

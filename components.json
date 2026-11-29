@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "platform_abi": 6,
-  "language_abi": 4,
+  "language_abi": 10,
   "entry_abi": 1,
   "plugin_format": "neo.plugin/1",
   "depth": {
     "path": "../depth",
     "repository": "https://github.com/neo-platform-organization/neo-depth.git",
-    "commit": "ea1669b25662f81c4a6fd884c4f5e99cd93a56fd"
+    "commit": "34ad666ddb0f12ad165e3d0b61bac15edee7e190"
   },
   "image": {
     "path": "../neo-image",
     "repository": "https://github.com/neo-platform-organization/neo-image.git",
-    "commit": "02ddc9ccd2a0730d2e36e8aa2944f2f677a958c5"
+    "commit": "216e0fa6993c5856a9bb22fdcf1f2bce0484ee7c"
   }
 }

@@ -108,6 +108,41 @@ neo_status neo_services_entropy(neo_services *services, void *bytes, size_t leng
     if ((!bytes && length) || length>NEO_SERVICE_BYTES) { return NEO_INVALID; }
     return services->backend.entropy ? services->backend.entropy(services->context,bytes,length) : NEO_UNSUPPORTED;
 }
+
+static void neo_query_integer(unsigned char *bytes,uint64_t value,size_t count) {
+    for (size_t i=0;i<count;++i) { bytes[i]=(unsigned char)(value>>(i*8u)); }
+}
+
+neo_status neo_services_query(neo_services *services,neo_service_query query,void *output,
+                               size_t capacity,size_t *length) {
+    if (!length) { return NEO_INVALID; }
+    *length=0;
+    if (services->stopping) { return NEO_CLOSED; }
+    if ((!output && capacity) || capacity>NEO_SERVICE_BYTES || query<=NEO_QUERY_NONE || query>NEO_QUERY_MACHINE) {
+        return NEO_INVALID;
+    }
+    if (query==NEO_QUERY_ENTROPY) {
+        neo_status status=neo_services_entropy(services,output,capacity);
+        if (status==NEO_OK) { *length=capacity; }
+        return status;
+    }
+    size_t required=query==NEO_QUERY_CLOCK ? 8u : 20u;
+    if (capacity<required) { *length=required; return NEO_TRUNCATED; }
+    unsigned char bytes[20]={0};
+    if (query==NEO_QUERY_CLOCK) { neo_query_integer(bytes,neo_services_clock(services),8); }
+    else {
+        neo_machine machine={0};
+        neo_status status=neo_services_machine(services,&machine);
+        if (status!=NEO_OK) { return status; }
+        neo_query_integer(bytes,machine.page_size,4);
+        neo_query_integer(bytes+4,machine.processors,4);
+        neo_query_integer(bytes+8,machine.word_bits,4);
+        neo_query_integer(bytes+12,machine.clock_resolution_ns,8);
+    }
+    memcpy(output,bytes,required);
+    *length=required;
+    return NEO_OK;
+}
 neo_status neo_services_adopt(neo_services *services, neo_resource_kind kind, unsigned rights,
                                void *native, neo_handle *handle) {
     *handle=(neo_handle){0};

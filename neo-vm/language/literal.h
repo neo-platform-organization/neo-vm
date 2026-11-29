@@ -23,7 +23,10 @@ static inline bool neo_f64_literal(const char **cursor, double *value) {
     return true;
 }
 
-enum { NEO_VECTOR_LIMIT=31 };
+/* Share the decoded-record bound across integer and binary64 vectors. The
+   eight-byte element is the larger representation; token length is checked
+   independently, since long decimal spellings may reach that bound first. */
+enum { NEO_VECTOR_LIMIT=NEO_VALUE_CAPACITY/8 };
 
 static inline bool neo_f64_vector_literal(const char **cursor, size_t *count, double *values) {
     const char *p=*cursor;

@@ -1,5 +1,18 @@
 #include "depth.h"
+const char *neo_session_memory_limit(neo_session *session,size_t bytes) {
+    const neo_language_plugin *p=neo_depth_language();
+    return p ? p->neo_session_memory_limit(session,bytes) : "language plugin unavailable";
+}
+
 static const neo_language_plugin *neo_active_language;
+const char *neo_session_source_limit(neo_session *session,size_t bytes) {
+    const neo_language_plugin *p=neo_depth_language();
+    return p ? p->neo_session_source_limit(session,bytes) : "language plugin unavailable";
+}
+const char *neo_session_value_limit(neo_session *session,size_t bytes) {
+    const neo_language_plugin *p=neo_depth_language();
+    return p ? p->neo_session_value_limit(session,bytes) : "language plugin unavailable";
+}
 const neo_language_plugin *neo_depth_language(void) { return neo_active_language; }
 void neo_session_compilation_info(const neo_session *session,neo_compilation_info *info) {
     const neo_language_plugin *p=neo_depth_language();
@@ -15,6 +28,9 @@ const char *neo_language_install(const neo_language_plugin *plugin) {
 const char *neo_language_validate(const neo_language_plugin *p) {
     if (!p || p->abi!=NEO_LANGUAGE_ABI || p->bytes<sizeof(*p)) { return "incompatible language plugin ABI"; }
     if (!p->neo_session_compilation_info) { return "incomplete language plugin interface"; }
+    if (!p->neo_session_value_limit) { return "incomplete language plugin interface"; }
+    if (!p->neo_session_source_limit) { return "incomplete language plugin interface"; }
+    if (!p->neo_session_memory_limit) { return "incomplete language plugin interface"; }
     if (!p->neo_run) { return "incomplete language plugin interface"; }
     if (!p->neo_roundtrip) { return "incomplete language plugin interface"; }
     if (!p->neo_snapshot) { return "incomplete language plugin interface"; }
@@ -81,13 +97,13 @@ const char * neo_session_arguments(neo_session * a0, const char * a1, const char
     const neo_language_plugin *p=neo_depth_language();
     return p ? p->neo_session_arguments(a0,a1,a2,a3) : "language plugin unavailable";
 }
-void neo_session_io(neo_session * a0, neo_io_sink * a1, void * a2) {
+const char *neo_session_io(neo_session * a0, neo_io_sink * a1, void * a2) {
     const neo_language_plugin *p=neo_depth_language();
-    if (p) { p->neo_session_io(a0,a1,a2); }
+    return p ? p->neo_session_io(a0,a1,a2) : "language plugin unavailable";
 }
-void neo_session_schedule(neo_session * a0, neo_deferred_sink * a1, void * a2) {
+const char *neo_session_schedule(neo_session * a0, neo_deferred_sink * a1, void * a2) {
     const neo_language_plugin *p=neo_depth_language();
-    if (p) { p->neo_session_schedule(a0,a1,a2); }
+    return p ? p->neo_session_schedule(a0,a1,a2) : "language plugin unavailable";
 }
 const char * neo_session_grant_buffer(neo_session * a0, const char * a1, neo_buffer_sink * a2, void * a3) {
     const neo_language_plugin *p=neo_depth_language();
@@ -109,17 +125,17 @@ const char * neo_session_open(const char * a0, neo_session ** a1) {
     const neo_language_plugin *p=neo_depth_language();
     return p ? p->neo_session_open(a0,a1) : "language plugin unavailable";
 }
-void neo_session_close(neo_session * a0) {
+const char *neo_session_close(neo_session * a0) {
     const neo_language_plugin *p=neo_depth_language();
-    if (p) { p->neo_session_close(a0); }
+    return p ? p->neo_session_close(a0) : "language plugin unavailable";
 }
-void neo_session_grant_document(neo_session * a0, int32_t * a1, unsigned a2) {
+const char *neo_session_grant_document(neo_session * a0, int32_t * a1, unsigned a2) {
     const neo_language_plugin *p=neo_depth_language();
-    if (p) { p->neo_session_grant_document(a0,a1,a2); }
+    return p ? p->neo_session_grant_document(a0,a1,a2) : "language plugin unavailable";
 }
-void neo_session_document_sink(neo_session * a0, neo_document_sink * a1, void * a2) {
+const char *neo_session_document_sink(neo_session * a0, neo_document_sink * a1, void * a2) {
     const neo_language_plugin *p=neo_depth_language();
-    if (p) { p->neo_session_document_sink(a0,a1,a2); }
+    return p ? p->neo_session_document_sink(a0,a1,a2) : "language plugin unavailable";
 }
 const char * neo_session_authorize_import(neo_session * a0, const char * a1, const char * a2, bool a3) {
     const neo_language_plugin *p=neo_depth_language();

@@ -154,6 +154,6 @@ Surface code accepts graph requests atomically into a queue; external I/O happen
 later. Completion handlers receive payload bytes, status, transferred length,
 and a request ID. Partial stream writes are continued in order. Revocation,
 stale graph revisions, failed sends, and shutdown have acceptance tests.
-Current reads are at most 31 bytes, text arguments remain bounded tokens, and
+Current reads are at most 511 bytes, text arguments remain bounded tokens, and
 request deadlines are currently five seconds once submitted. These limits
 remain language-completion work, not a finished general-purpose I/O system.

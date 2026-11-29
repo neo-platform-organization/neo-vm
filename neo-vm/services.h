@@ -44,6 +44,8 @@ typedef struct {
     unsigned char *pixels;
 } neo_frame;
 typedef enum { NEO_IO_READ, NEO_IO_WRITE, NEO_IO_ACCEPT, NEO_IO_STORE_READ, NEO_IO_STORE_REPLACE, NEO_IO_STORE_DELETE } neo_io_kind;
+
+typedef enum { NEO_QUERY_NONE, NEO_QUERY_ENTROPY, NEO_QUERY_CLOCK, NEO_QUERY_MACHINE } neo_service_query;
 typedef struct {
     uint64_t id;
     neo_status status;
@@ -113,6 +115,10 @@ neo_status neo_services_appearance(neo_services *, bool *dark);
 neo_status neo_services_user_directory(neo_services *, neo_directory_kind, bool, char *, size_t);
 uint64_t neo_services_clock(neo_services *);
 neo_status neo_services_entropy(neo_services *, void *, size_t);
+/* Portable bounded query bytes. Clock is uint64 nanoseconds LE; machine is
+   page_size/processors/word_bits uint32 LE then clock_resolution_ns uint64 LE.
+   Truncation reports required length without writing a partial result. */
+neo_status neo_services_query(neo_services *,neo_service_query,void *,size_t,size_t *);
 neo_status neo_services_memory_stream(neo_services *, unsigned, const void *, size_t, neo_handle *);
 /* Trusted observer of an owned memory stream. Does not consume input, submit
    requests, or expose a borrowed pointer. Offset is from the stream start. */

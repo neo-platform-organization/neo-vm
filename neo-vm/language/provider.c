@@ -1,5 +1,8 @@
 #include "language.h"
 extern void neo_language_impl_neo_session_compilation_info(const neo_session *,neo_compilation_info *);
+extern const char *neo_language_impl_neo_session_value_limit(neo_session *,size_t);
+extern const char *neo_language_impl_neo_session_source_limit(neo_session *,size_t);
+extern const char *neo_language_impl_neo_session_memory_limit(neo_session *,size_t);
 extern const char * neo_language_impl_neo_run(const char *source, const neo_code_platform *platform, int32_t *result);
 extern const char * neo_language_impl_neo_roundtrip(const char *source, const neo_code_platform *platform, int32_t *result);
 extern const char * neo_language_impl_neo_snapshot(const char *source, const neo_code_platform *platform, char *output, size_t capacity);
@@ -7,16 +10,16 @@ extern const char * neo_language_impl_neo_session_program_config(const neo_sessi
 extern void neo_language_impl_neo_session_entry(const neo_session *, char [64], char [64]);
 extern const char * neo_language_impl_neo_session_package_image(const neo_session *, const char *, char *, size_t);
 extern const char * neo_language_impl_neo_session_arguments(neo_session *, const char *, const char *const *, size_t);
-extern void neo_language_impl_neo_session_io(neo_session *, neo_io_sink *, void *);
-extern void neo_language_impl_neo_session_schedule(neo_session *, neo_deferred_sink *, void *);
+extern const char *neo_language_impl_neo_session_io(neo_session *, neo_io_sink *, void *);
+extern const char *neo_language_impl_neo_session_schedule(neo_session *, neo_deferred_sink *, void *);
 extern const char * neo_language_impl_neo_session_grant_buffer(neo_session *, const char *, neo_buffer_sink *, void *);
 extern const char * neo_language_impl_neo_session_object_package(const neo_session *, const char *, char [64]);
 extern const char * neo_language_impl_neo_session_clone(neo_session **session, uint64_t revision, const char *prototype, const char *name);
 extern const char * neo_language_impl_neo_session_delete(neo_session **session, uint64_t revision, const char *name);
 extern const char * neo_language_impl_neo_session_open(const char *source, neo_session **session);
-extern void neo_language_impl_neo_session_close(neo_session *session);
-extern void neo_language_impl_neo_session_grant_document(neo_session *session, int32_t *document, unsigned rights);
-extern void neo_language_impl_neo_session_document_sink(neo_session *, neo_document_sink *, void *);
+extern const char *neo_language_impl_neo_session_close(neo_session *session);
+extern const char *neo_language_impl_neo_session_grant_document(neo_session *session, int32_t *document, unsigned rights);
+extern const char *neo_language_impl_neo_session_document_sink(neo_session *, neo_document_sink *, void *);
 extern const char * neo_language_impl_neo_session_authorize_import(neo_session *session, const char *object, const char *alias, bool allow);
 extern const char * neo_language_impl_neo_session_grant_package_document(neo_session *session, const char *package, int32_t *document, unsigned rights);
 extern uint64_t neo_language_impl_neo_session_revision(const neo_session *session);
@@ -39,6 +42,9 @@ extern const char * neo_language_impl_neo_weft_lower(const char *source, char *w
 const neo_language_plugin neo_language_implementation={
     .abi=NEO_LANGUAGE_ABI,.bytes=sizeof(neo_language_plugin),
     .neo_session_compilation_info=neo_language_impl_neo_session_compilation_info,
+    .neo_session_value_limit=neo_language_impl_neo_session_value_limit,
+    .neo_session_source_limit=neo_language_impl_neo_session_source_limit,
+    .neo_session_memory_limit=neo_language_impl_neo_session_memory_limit,
     .neo_run=neo_language_impl_neo_run,
     .neo_roundtrip=neo_language_impl_neo_roundtrip,
     .neo_snapshot=neo_language_impl_neo_snapshot,

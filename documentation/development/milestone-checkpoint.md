@@ -42,7 +42,7 @@ revision; replacement/delete require that revision. Conflicts do not overwrite.
 Delete retains a tombstone revision, so recreating the key also needs its
 current revision. Listing returns newline-separated keys and revision zero.
 
-Current byte values and lists are at most 31 bytes. An oversized read/list
+Current graph I/O byte chunks and directory lists are at most 511 bytes. An oversized read/list
 reports truncation rather than pretending to deliver the full value. Graph
 revision operands are nonnegative signed-32-bit values; native store revisions
 are 64-bit. Values beyond the graph range report exhausted and are not silently
@@ -74,7 +74,7 @@ The sample's application state and storage policy are graph handlers, not C.
 
 Each grant belongs only to the selected program's package. Up to eight explicit
 store roots can be supplied. No root or host resource is reconstructed from
-graph text. Language native ABI is now 4 because value buffers/staging changed;
+graph text. Language native ABI is now 10 for shared runtime accounting, expanded I/O and value buffers;
 old language providers must be rejected and rebuilt.
 
 ## Durable checkpoints

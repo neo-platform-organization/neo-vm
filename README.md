@@ -20,6 +20,12 @@ make test TARGET=x86_64/Windows
 Use mingw32-make with the MSYS2 UCRT64 toolchain on Windows. One Make entry
 coordinates all three repositories. DEPTH_DIR and IMAGE_DIR can override the
 sibling paths. Compatible component commits are recorded in components.json.
+The VM uses C and assembly; host tools use Python 3.10 or later. A checked-in
+full profile avoids interactive configuration when reproducing a release:
+
+```text
+make CONFIG=profiles/full.json test
+```
 
 ```text
 make test TARGET=x86_64/Linux

@@ -213,6 +213,33 @@ int neo_repl_session(neo_session **active, neo_events *events, neo_ports *ports,
         if (!strcmp(line,"quit")) { break; }
         if (!strcmp(line,"revision")) {
             printf("revision %" PRIu64 "\n",neo_session_revision(session));
+        } else if (!strcmp(line,"jit-info")) {
+            neo_compilation_info info;
+            neo_session_compilation_info(session,&info);
+            printf("jit-info %" PRIu64 " %" PRIu64 "\n",info.compile_attempts,info.cache_hits);
+        } else if (!strcmp(line,"value-memory") || !strcmp(line,"source-memory") || !strcmp(line,"runtime-memory")) {
+            neo_compilation_info info;
+            neo_session_compilation_info(session,&info);
+            if (line[0]=='r') { printf("runtime-memory %zu %zu %zu\n",info.runtime_bytes,info.runtime_limit,info.runtime_peak); }
+            else if (line[0]=='s') { printf("source-memory %zu %zu\n",info.source_atom_bytes,info.source_atom_limit); }
+            else { printf("value-memory %zu %zu\n",info.live_value_bytes,info.live_value_limit); }
+        } else if (!strncmp(line,"limit-values ",13) || !strncmp(line,"limit-source ",13) || !strncmp(line,"limit-memory ",13)) {
+            /* This console is a host policy interface. Images cannot increase
+               their budget by writing metadata or by changing an object view. */
+            const char *argument=line+13;
+            bool source_limit=line[6]=='s';
+            bool memory_limit=line[6]=='m';
+            char *end;
+            errno=0;
+            uintmax_t bytes=strtoumax(argument,&end,10);
+            if (*argument<'0' || *argument>'9' || errno || *end || bytes>SIZE_MAX) {
+                failure=memory_limit ? "expected an unsigned runtime byte limit" : source_limit ? "expected an unsigned source-atom byte limit" :
+                    "expected an unsigned live-value byte limit";
+            } else {
+                failure=memory_limit ? neo_session_memory_limit(session,(size_t)bytes) : source_limit ? neo_session_source_limit(session,(size_t)bytes) :
+                    neo_session_value_limit(session,(size_t)bytes);
+                if (!failure) { printf("%s-limit %zu\n",memory_limit ? "runtime" : source_limit ? "source" : "value",(size_t)bytes); }
+            }
         } else if (!strncmp(line,"post ",5) || !strncmp(line,"after ",6) ||
                    !strncmp(line,"read-text ",10) || !strncmp(line,"cancel ",7) ||
                    !strcmp(line,"poll") || !strcmp(line,"await")) {
@@ -615,13 +642,101 @@ static bool neo_machine_selftest(void) {
     if (neo_machine_patch(&code,code.length,0) ||
         neo_machine_patch(&code,forward,code.length+1) ||
         memcmp(prefix,code.bytes,code.length) || storage[65]!=0x5a) { return false; }
+    /* Float guards contain internal branches. A short output buffer must not
+       commit their partial bytes or relocation metadata as a valid operation. */
+    code=(neo_machine_code){storage+1,8,0,0,0};
+    const uint64_t guard[]={16,0},comparison[]={NEO_COMPARE_LESS},invalid_comparison[]={4};
+    if (neo_machine_emit(&code,NEO_MACHINE_GUARD_F64,guard,2) || code.length || code.branch || code.address) {
+        return false;
+    }
+    code.capacity=64;
+    if (neo_machine_emit(&code,NEO_MACHINE_COMPARE_F64,invalid_comparison,1) ||
+        neo_machine_emit(&code,NEO_MACHINE_GUARD_F64,guard,1) || code.length ||
+        !neo_machine_emit(&code,NEO_MACHINE_GUARD_F64,guard,2) ||
+        !neo_machine_emit(&code,NEO_MACHINE_COMPARE_F64,comparison,1) || storage[65]!=0x5a) {
+        return false;
+    }
     puts("PASS CPU backend: bounded emission, rejected operands, committed prefix, and forward/backward relocations");
     return true;
+}
+
+typedef struct {
+    neo_session *session;
+    const neo_code_platform *platform;
+    bool checked;
+} neo_reentry_test;
+
+static neo_reentry_test neo_reentry;
+
+static const char *neo_reentry_execute(const unsigned char *code,size_t length,int32_t *slots,
+                                      size_t words,int64_t *result) {
+    neo_session *session=neo_reentry.session,*candidate=session;
+    int32_t number=0,document=0;
+    char text[NEO_TEXT_RESULT_CAPACITY],snapshot[1024];
+    const char *source="(warp 1 (entry app start) (object app (handler start 0)))";
+    /* A native callback is trusted C, but accidental reentry must not release
+       pinned source/code or overwrite the outer rich receive's result context.
+       Every mutating API must reject before validating or changing its input. */
+    const char *denials[]={
+        neo_session_send(session,"app","reading",neo_reentry.platform,&number),
+        neo_session_receive_sequence(session,"app","start",NULL,0,neo_reentry.platform,'"',text),
+        neo_session_send_sequence_args(session,"app","start","\"nested\"",NULL,0,neo_reentry.platform,&number),
+        neo_session_memory_limit(session,32u*1024u*1024u),
+        neo_session_source_limit(session,2u*1024u*1024u),
+        neo_session_value_limit(session,2u*1024u*1024u),
+        neo_session_arguments(session,"root",NULL,0),
+        neo_session_schedule(session,NULL,NULL),
+        neo_session_io(session,NULL,NULL),
+        neo_session_grant_buffer(session,"root",NULL,NULL),
+        neo_session_grant_document(session,&document,NEO_DOCUMENT_READ),
+        neo_session_grant_package_document(session,"root",&document,NEO_DOCUMENT_READ),
+        neo_session_document_sink(session,NULL,NULL),
+        neo_session_authorize_import(session,"app","absent",false),
+        neo_session_reload(&candidate,1,source),
+        neo_session_clone(&candidate,1,"app","copy"),
+        neo_session_delete(&candidate,1,"absent"),
+        neo_session_publish_knight(&candidate,1,"app","number","43"),
+        neo_session_close(session)
+    };
+    for (size_t i=0;i<sizeof(denials)/sizeof(*denials);++i) {
+        if (!denials[i] || strcmp(denials[i],"session is executing")) { return "activation reentry guard failed"; }
+    }
+    if (candidate!=session || neo_session_revision(session)!=1 ||
+        neo_session_snapshot(session,snapshot,sizeof(snapshot)) || !strstr(snapshot,"(slot value 7)")) {
+        return "activation pin changed live graph";
+    }
+    neo_reentry.checked=true;
+    return neo_reentry.platform->execute(code,length,slots,words,result);
+}
+
+static bool neo_activation_selftest(const neo_code_platform *platform) {
+    const char *source="(warp 1 (entry app start) (object app (slot value 7) (knight number 42) "
+        "(handler start (do (set self value 9) (return-text \"live\"))) "
+        "(handler reading (get self value)) (handler calculate (call self number))))";
+    neo_session *session=NULL;
+    if (neo_session_open(source,&session)) { return false; }
+    neo_reentry=(neo_reentry_test){session,platform,false};
+    const neo_code_platform checked={neo_reentry_execute};
+    char text[NEO_TEXT_RESULT_CAPACITY];
+    const char *failure=neo_session_receive_sequence(session,"app","start",NULL,0,&checked,'"',text);
+    bool passed=!failure && neo_reentry.checked && !strcmp(text,"\"live\"");
+    int32_t value=0;
+    failure=neo_session_send(session,"app","reading",platform,&value);
+    passed=passed && !failure && value==9;
+    failure=neo_session_publish_knight(&session,1,"app","number","43");
+    passed=passed && !failure && neo_session_revision(session)==2;
+    failure=neo_session_send(session,"app","calculate",platform,&value);
+    passed=passed && !failure && value==43;
+    passed=neo_session_close(session)==NULL && passed;
+    neo_reentry=(neo_reentry_test){0};
+    if (passed) { puts("PASS activation lifetime: pinned sends, denied reentry/policy edits, preserved rich result, and later replacement"); }
+    return passed;
 }
 
 static int neo_security_selftest(const neo_code_platform *platform, const char *image) {
     if (!neo_launcher_selftest()) { return 1; }
     if (!neo_machine_selftest()) { return 1; }
+    if (!neo_activation_selftest(platform)) { return 1; }
     if (!neo_manager_selftest(image,platform)) { return 1; }
     const neo_depth_plugin *provider=neo_depth_provider();
     neo_depth_plugin invalid=*provider;
@@ -725,7 +840,7 @@ int neo_depth_main(int argc, char **argv) {
     if (script || image_mode || repl_mode || direct) {
         int path=direct ? 1 : 2, first=path+1;
         const char *object=NULL; bool full=image_mode, print_result=false, repl=image_mode || repl_mode;
-        neo_launch_store stores[8]; size_t store_count=0;
+        neo_launch_grant grants[8]; size_t grant_count=0;
         neo_launch_checkpoint checkpoint={0};
         if (!direct) {
             for (; first<argc && strcmp(argv[first],"--"); ++first) {
@@ -738,21 +853,28 @@ int neo_depth_main(int argc, char **argv) {
                     checkpoint.resume=!strcmp(argv[first],"--resume");
                     checkpoint.path=argv[++first]; checkpoint.key=argv[++first];
                 }
-                else if (!strcmp(argv[first],"--store") && first+3<argc && store_count<8) {
+                else if (!strcmp(argv[first],"--store") && first+3<argc && grant_count<8) {
                     const char *name=argv[++first], *store_path=argv[++first], *rights=argv[++first];
                     unsigned grant=!strcmp(rights,"read") ? NEO_RIGHT_READ : !strcmp(rights,"write") ? NEO_RIGHT_WRITE :
                         !strcmp(rights,"read-write") ? NEO_RIGHT_READ|NEO_RIGHT_WRITE : 0;
                     if (!grant) { fputs("neo: store rights must be read, write, or read-write\n",stderr); return 1; }
-                    stores[store_count++]=(neo_launch_store){name,store_path,grant};
+                    grants[grant_count++]=(neo_launch_grant){name,store_path,grant,NEO_QUERY_NONE};
                 }
-                else { fputs("neo: expected --program NAME, --full, --minimal, --print-result, --repl, or -- before arguments\n",stderr); return 1; }
+                else if (!strcmp(argv[first],"--query") && first+2<argc && grant_count<8) {
+                    const char *name=argv[++first],*kind=argv[++first];
+                    neo_service_query query=!strcmp(kind,"entropy") ? NEO_QUERY_ENTROPY :
+                        !strcmp(kind,"clock") ? NEO_QUERY_CLOCK : !strcmp(kind,"machine") ? NEO_QUERY_MACHINE : NEO_QUERY_NONE;
+                    if (!query) { fputs("neo: query kind must be entropy, clock, or machine\n",stderr); return 1; }
+                    grants[grant_count++]=(neo_launch_grant){name,NULL,NEO_RIGHT_READ,query};
+                }
+                else { fputs("neo: expected --program, --full, --minimal, --print-result, --repl, --store, --query, or -- before arguments\n",stderr); return 1; }
             }
             if (first<argc) { ++first; }
         }
         static char program[65537];
         if (!neo_read_source(argv[path],program,sizeof(program))) { fputs("neo: could not read program image\n",stderr); return 1; }
         return neo_program_run(program,object,(const char *const *)(argv+first),(size_t)(argc-first),
-            stores,store_count,checkpoint.path ? &checkpoint : NULL,full,print_result,repl,!repl_mode,&platform);
+            grants,grant_count,checkpoint.path ? &checkpoint : NULL,full,print_result,repl,!repl_mode,&platform);
     }
     if (argc==4 && (!strcmp(argv[1],"launch-info") || !strcmp(argv[1],"package") || !strcmp(argv[1],"program-check"))) {
         static char program_source[65537];
@@ -817,6 +939,11 @@ int neo_depth_main(int argc, char **argv) {
         neo_compilation_info info; neo_session_compilation_info(session,&info);
         printf("cells %zu\nvalue-records %zu\nstaging-bytes %zu\nstaging-limit-bytes %zu\nnative-code-bytes %zu\n",
             info.cells,info.value_records,info.staging_words*sizeof(int32_t),(size_t)NEO_NATIVE_SLOTS*sizeof(int32_t),info.code_bytes);
+        printf("live-value-bytes %zu\nlive-value-limit %zu\n",info.live_value_bytes,info.live_value_limit);
+        printf("source-atom-bytes %zu\nsource-atom-limit %zu\n",info.source_atom_bytes,info.source_atom_limit);
+        printf("compile-attempts %" PRIu64 "\ncache-hits %" PRIu64 "\n",info.compile_attempts,info.cache_hits);
+        printf("runtime-bytes %zu\nruntime-peak %zu\nruntime-limit %zu\n",info.runtime_bytes,info.runtime_peak,info.runtime_limit);
+        printf("activation-bytes %zu\nactivation-depth %zu\n",info.activation_words*sizeof(int32_t),info.activation_depth);
         neo_session_close(session); return 0;
     }
     if (!strcmp(argv[1],"source")) {

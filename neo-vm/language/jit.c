@@ -13,27 +13,78 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { NEO_DEPTH=NEO_TEXT_FRAMES, NEO_CELLS=NEO_GRAPH_CELLS, NEO_WRITE_MARK=NEO_CELLS, NEO_ARGUMENT=NEO_CELLS+1, NEO_TRACE_COUNT=NEO_ARGUMENT+NEO_MAX_ARGUMENTS, NEO_TRACE_BASE=NEO_TRACE_COUNT+1, NEO_DEFERRED_BASE=NEO_TRACE_BASE+2*NEO_TRACE_LIMIT, NEO_LIFECYCLE=NEO_DEFERRED_BASE+NEO_DEFERRED_WORDS, NEO_TEXT_BASE=NEO_LIFECYCLE+2, NEO_BYTES=NEO_NATIVE_CODE_LIMIT, NEO_FRAME=NEO_MAX_ARGUMENTS*4, NEO_STACK=NEO_DEPTH*NEO_FRAME };
+enum { NEO_DEPTH=NEO_TEXT_FRAMES, NEO_CELLS=NEO_GRAPH_CELLS, NEO_WRITE_MARK=NEO_CELLS, NEO_ARGUMENT=NEO_CELLS+1, NEO_TRACE_COUNT=NEO_ARGUMENT+NEO_MAX_ARGUMENTS, NEO_TRACE_BASE=NEO_TRACE_COUNT+1, NEO_DEFERRED_BASE=NEO_TRACE_BASE+2*NEO_TRACE_LIMIT, NEO_LIFECYCLE=NEO_DEFERRED_BASE+NEO_DEFERRED_WORDS,
+       NEO_RECURSION_CONTROL=NEO_LIFECYCLE+2, NEO_RECURSION_ARGUMENT=NEO_RECURSION_CONTROL+5,
+       NEO_RECURSION_RICH=NEO_RECURSION_ARGUMENT+NEO_MAX_ARGUMENTS,
+       NEO_RECURSION_RESULT=NEO_RECURSION_RICH+NEO_MAX_ARGUMENTS*NEO_TEXT_WORDS,
+       NEO_TEXT_BASE=NEO_RECURSION_RESULT+NEO_TEXT_WORDS,
+       NEO_BYTES=NEO_NATIVE_CODE_LIMIT, NEO_FRAME=NEO_MAX_ARGUMENTS*4, NEO_STACK=NEO_DEPTH*NEO_FRAME };
 _Static_assert((int)NEO_TEXT_BASE==(int)NEO_NATIVE_PREFIX,"native frame prefix agrees with public bounds");
 _Static_assert(NEO_VALUE_RECORDS<UINT16_MAX,"record identifiers fit the compact map");
 typedef struct {
     size_t child, next;
-    char atom[NEO_VALUE_CAPACITY];
+    char *atom;
 } neo_cell;
+
+/* Structural cells and unused IDs share only this immutable empty spelling.
+   Nonempty atoms own their allocation; graph connections remain numeric IDs. */
+static char neo_empty_atom[]="";
+
 enum { NEO_IMPORT_GRANTS=32 };
 typedef struct {
     char receiver[64], alias[64], target[64], selector[64];
     char caller_package[64], target_package[64];
     bool active;
 } neo_import_grant;
+
+typedef struct {
+    uint64_t revision;
+    size_t body,receiver,parameters,count;
+    unsigned rights;
+    char receive_kind;
+    bool tracing;
+} neo_compile_key;
+
+enum { NEO_PREPARED_BODIES=4 };
+
+/* These are templates, not executable pages. Trace names borrow spellings from
+   this graph revision, so entries must be released before the graph's atoms.
+   Keep code actual-sized and bound the number of retained preparations. */
+typedef struct {
+    neo_compile_key key;
+    size_t length,record_count,trace_count,persistent_records,activation_words,activation_depth;
+    uint16_t records[NEO_VALUE_RECORDS];
+    neo_trace_event trace[NEO_TRACE_LIMIT];
+    unsigned char code[];
+} neo_prepared_body;
+
+enum { NEO_MEMORY_DEFAULT=32*1024*1024, NEO_MEMORY_MAX=256*1024*1024 };
+typedef struct {
+    size_t used,peak,limit,references;
+    const char *failure;
+} neo_memory_budget;
+
+/* Every runtime-owned allocation retains this shared budget. Header alignment
+   must support any C payload, including doubles and session structs. Counting
+   headers and the budget itself makes simultaneous candidates visible too. */
+typedef union {
+    struct { neo_memory_budget *budget; size_t bytes; } allocation;
+    max_align_t alignment;
+} neo_memory_header;
+
 struct neo_session {
+    neo_memory_budget *memory;
     neo_cell cells[NEO_CELLS];
     const char *cursor;
+    const char *parse_failure;
     size_t count, objects, receiver, length, jumps, branch, address;
     int32_t slots[NEO_CELLS];
-    char text_slots[NEO_CELLS][NEO_VALUE_CAPACITY];
+    char *text_slots[NEO_CELLS];
+    size_t live_value_bytes,live_value_limit;
+    size_t source_atom_bytes,source_atom_limit;
     uint16_t records[NEO_VALUE_RECORDS];
     size_t record_count;
+    size_t persistent_records,activation_words,activation_depth;
     bool records_locked;
     size_t text_argument;
     char *text_result;
@@ -54,6 +105,7 @@ struct neo_session {
     unsigned document_rights, compile_rights;
     size_t scope_object;
     bool checking;
+    bool executing;
     neo_import_grant imports[NEO_IMPORT_GRANTS];
     char document_package[64];
     neo_deferred_sink *schedule;
@@ -66,8 +118,261 @@ struct neo_session {
     void *io_context;
     char argument_package[64], arguments[NEO_PROGRAM_ARGUMENTS][NEO_VALUE_CAPACITY];
     size_t argument_count;
+    size_t sub_members[NEO_DEPTH], sub_objects[NEO_DEPTH], sub_owners[NEO_DEPTH];
+    size_t sub_offsets[NEO_DEPTH], sub_count;
+    char sub_kinds[NEO_DEPTH][NEO_MAX_ARGUMENTS];
+    unsigned sub_results[NEO_DEPTH];
+    size_t sub_relocs[NEO_CELLS], sub_reloc_targets[NEO_CELLS], sub_reloc_count;
+    neo_compile_key prepared_key;
+    bool prepared_valid;
+    neo_prepared_body *prepared[NEO_PREPARED_BODIES];
+    size_t prepared_next;
+    uint64_t compile_attempts,cache_hits;
 };
 typedef neo_session neo_jit;
+
+static size_t neo_frame_words(const neo_jit *session) {
+    return NEO_TEXT_BASE+session->record_count*NEO_TEXT_WORDS+session->activation_words;
+}
+
+static void *neo_memory_malloc(neo_memory_budget *budget,size_t bytes) {
+    if (!budget) { return NULL; }
+    budget->failure=NULL;
+    if (bytes>SIZE_MAX-sizeof(neo_memory_header) ||
+        bytes+sizeof(neo_memory_header)>budget->limit-budget->used) {
+        budget->failure="runtime memory limit exceeded";
+        return NULL;
+    }
+    size_t charge=bytes+sizeof(neo_memory_header);
+    neo_memory_header *header=neo_platform_malloc(charge);
+    if (!header) { budget->failure="out of memory"; return NULL; }
+    header->allocation.budget=budget;
+    header->allocation.bytes=charge;
+    budget->used+=charge;
+    if (budget->used>budget->peak) { budget->peak=budget->used; }
+    ++budget->references;
+    return header+1;
+}
+
+static void *neo_jit_malloc(const neo_jit *session,size_t bytes) {
+    return session ? neo_memory_malloc(session->memory,bytes) : NULL;
+}
+
+static void *neo_jit_calloc(const neo_jit *session,size_t count,size_t bytes) {
+    if (bytes && count>SIZE_MAX/bytes) {
+        session->memory->failure="runtime allocation size overflow";
+        return NULL;
+    }
+    void *memory=neo_jit_malloc(session,count*bytes);
+    if (memory) { memset(memory,0,count*bytes); }
+    return memory;
+}
+
+static const char *neo_memory_failure(const neo_jit *session) {
+    return session->memory->failure ? session->memory->failure : "out of memory";
+}
+
+static void neo_jit_free(void *memory) {
+    if (!memory) { return; }
+    neo_memory_header *header=(neo_memory_header *)memory-1;
+    neo_memory_budget *budget=header->allocation.budget;
+    budget->used-=header->allocation.bytes;
+    neo_platform_free(header);
+    if (!--budget->references) { neo_platform_free(budget); }
+}
+
+/* Policy changes invalidate every retained body, including ones that are not
+   currently selected. A revoked grant must never be recovered by a cache hit. */
+static void neo_prepared_clear(neo_jit *session) {
+    session->prepared_valid=false;
+    for (size_t i=0; i<NEO_PREPARED_BODIES; ++i) {
+        neo_jit_free(session->prepared[i]);
+        session->prepared[i]=NULL;
+    }
+    session->prepared_next=0;
+}
+
+static bool neo_compile_key_equal(const neo_compile_key *a,const neo_compile_key *b) {
+    return a->revision==b->revision && a->body==b->body && a->receiver==b->receiver &&
+        a->parameters==b->parameters && a->count==b->count && a->rights==b->rights &&
+        a->receive_kind==b->receive_kind && a->tracing==b->tracing;
+}
+
+static bool neo_prepared_restore(neo_jit *session,const neo_compile_key *key) {
+    for (size_t i=0; i<NEO_PREPARED_BODIES; ++i) {
+        const neo_prepared_body *body=session->prepared[i];
+        if (!body || !neo_compile_key_equal(&body->key,key)) { continue; }
+
+        memcpy(session->code,body->code,body->length);
+        memcpy(session->records,body->records,sizeof(body->records));
+        memcpy(session->trace,body->trace,body->trace_count*sizeof(*body->trace));
+        session->length=body->length;
+        session->record_count=body->record_count;
+        session->trace_count=body->trace_count;
+        session->persistent_records=body->persistent_records;
+        session->activation_words=body->activation_words;
+        session->activation_depth=body->activation_depth;
+        session->records_locked=true;
+        session->code_failed=false;
+        session->prepared_key=*key;
+        session->prepared_valid=true;
+        return true;
+    }
+    return false;
+}
+
+static void neo_prepared_remember(neo_jit *session,const neo_compile_key *key) {
+    /* Cache allocation is optional. Failure only loses reuse; the successfully
+       prepared active body remains usable. FIFO replacement bounds retention
+       without adding access counters or another allocation failure path. */
+    neo_prepared_body *body=neo_jit_malloc(session,sizeof(*body)+session->length);
+    if (!body) { return; }
+    body->key=*key;
+    body->length=session->length;
+    body->record_count=session->record_count;
+    body->trace_count=session->trace_count;
+    body->persistent_records=session->persistent_records;
+    body->activation_words=session->activation_words;
+    body->activation_depth=session->activation_depth;
+    memcpy(body->records,session->records,sizeof(body->records));
+    memcpy(body->trace,session->trace,body->trace_count*sizeof(*body->trace));
+    memcpy(body->code,session->code,body->length);
+
+    size_t index=session->prepared_next;
+    neo_jit_free(session->prepared[index]);
+    session->prepared[index]=body;
+    session->prepared_next=(index+1u)%NEO_PREPARED_BODIES;
+}
+
+/* Source spellings have a distinct budget from live values. Allocate before
+   replacing an owning pointer so denial leaves both spelling and charge intact. */
+static bool neo_cell_set_atom(neo_jit *session,neo_cell *cell,const char *text,size_t length) {
+    if (length>=NEO_VALUE_CAPACITY) { session->parse_failure="source atom exceeds size limit"; return false; }
+    size_t previous=cell->atom!=neo_empty_atom ? strlen(cell->atom)+1u : 0;
+    size_t retained=session->source_atom_bytes-previous;
+    if (retained>session->source_atom_limit || length+1u>session->source_atom_limit-retained) {
+        session->parse_failure="source atom memory limit exceeded";
+        return false;
+    }
+    char *copy=neo_jit_malloc(session,length+1u);
+    if (!copy) { session->parse_failure=neo_memory_failure(session); return false; }
+    memcpy(copy,text,length);
+    copy[length]=0;
+    if (cell->atom!=neo_empty_atom) { neo_jit_free(cell->atom); }
+    cell->atom=copy;
+    session->source_atom_bytes=retained+length+1u;
+    return true;
+}
+
+/* Only rich slots own value buffers. Ordinary graph cells and integer slots
+   reserve no rich payload. Values retain the public serialized size limit;
+   this is sparse live storage, not yet an arbitrary-size value heap. */
+static const char *neo_live_text(const neo_jit *session,size_t slot) {
+    return session->text_slots[slot] ? session->text_slots[slot] : "";
+}
+
+/* Owned values are their serialized spelling plus a terminating byte. Never
+   resize a live allocation in place: a failed replacement preserves the old
+   value and accounting. Native staging records remain separately bounded. */
+static const char *neo_store_owned_value(neo_jit *session,size_t slot,const char *value) {
+    size_t bytes=strlen(value)+1u;
+    size_t previous=session->text_slots[slot] ? strlen(session->text_slots[slot])+1u : 0;
+    size_t retained=session->live_value_bytes-previous;
+    if (retained>session->live_value_limit || bytes>session->live_value_limit-retained) {
+        return "live value memory limit exceeded";
+    }
+    char *copy=neo_jit_malloc(session,bytes);
+    if (!copy) { return neo_memory_failure(session); }
+    memcpy(copy,value,bytes);
+    neo_jit_free(session->text_slots[slot]);
+    session->text_slots[slot]=copy;
+    session->live_value_bytes=retained+bytes;
+    return NULL;
+}
+
+static neo_jit *neo_session_create(neo_memory_budget *budget) {
+    bool fresh=!budget;
+    if (fresh) {
+        budget=neo_platform_calloc(1,sizeof(*budget));
+        if (!budget) { return NULL; }
+        budget->used=sizeof(*budget);
+        budget->peak=budget->used;
+        budget->limit=NEO_MEMORY_DEFAULT;
+    }
+    neo_jit *session=neo_memory_malloc(budget,sizeof(neo_jit));
+    if (session) {
+        memset(session,0,sizeof(*session));
+        session->memory=budget;
+        session->live_value_limit=NEO_CELLS*NEO_VALUE_CAPACITY;
+        session->source_atom_limit=NEO_CELLS*NEO_VALUE_CAPACITY;
+        for (size_t id=0; id<NEO_CELLS; ++id) { session->cells[id].atom=neo_empty_atom; }
+    }
+    else if (fresh) { neo_platform_free(budget); }
+    return session;
+}
+
+static void neo_session_release(neo_jit *session) {
+    if (!session) { return; }
+    neo_prepared_clear(session);
+    for (size_t slot=0; slot<NEO_CELLS; ++slot) {
+        neo_jit_free(session->text_slots[slot]);
+        if (session->cells[slot].atom!=neo_empty_atom) { neo_jit_free(session->cells[slot].atom); }
+    }
+    neo_jit_free(session);
+}
+
+/* Copy values independently. Service callbacks and contexts remain borrowed;
+   duplicating state never grants additional authority over external resources.
+   Clear copied pointers before allocation so partial failure cannot free the
+   original session's buffers. */
+static neo_jit *neo_session_duplicate(const neo_jit *source) {
+    neo_jit *copy=neo_jit_malloc(source,sizeof(*copy));
+    if (!copy) { return NULL; }
+    *copy=*source;
+    memset(copy->text_slots,0,sizeof(copy->text_slots));
+    copy->source_atom_bytes=0;
+    copy->parse_failure=NULL;
+    /* Trace names and compiler metadata can refer to source spellings. A
+       duplicated graph must prepare its own code before it can execute. */
+    copy->prepared_valid=false;
+    copy->executing=false;
+    memset(copy->prepared,0,sizeof(copy->prepared));
+    copy->prepared_next=0;
+    for (size_t id=0; id<NEO_CELLS; ++id) { copy->cells[id].atom=neo_empty_atom; }
+
+    for (size_t id=0; id<NEO_CELLS; ++id) {
+        if (!source->cells[id].atom[0]) { continue; }
+        if (!neo_cell_set_atom(copy,&copy->cells[id],source->cells[id].atom,strlen(source->cells[id].atom))) {
+            neo_session_release(copy);
+            return NULL;
+        }
+    }
+
+    for (size_t slot=0; slot<NEO_CELLS; ++slot) {
+        if (!source->text_slots[slot]) { continue; }
+        copy->text_slots[slot]=neo_jit_malloc(source,strlen(source->text_slots[slot])+1u);
+        if (!copy->text_slots[slot]) {
+            neo_session_release(copy);
+            return NULL;
+        }
+        strcpy(copy->text_slots[slot],source->text_slots[slot]);
+    }
+    return copy;
+}
+
+/* Adopt a validated replacement while preserving the public session address.
+   Free old values, move replacement ownership, then free only its container. */
+static void neo_session_adopt(neo_jit *target,neo_jit *source) {
+    bool executing=target->executing;
+    neo_prepared_clear(target);
+    for (size_t slot=0; slot<NEO_CELLS; ++slot) {
+        neo_jit_free(target->text_slots[slot]);
+        if (target->cells[slot].atom!=neo_empty_atom) { neo_jit_free(target->cells[slot].atom); }
+    }
+    *target=*source;
+    target->executing=executing;
+    neo_jit_free(source);
+}
 
 static void neo_skip(neo_jit *jit) {
     for (;;) {
@@ -108,17 +413,19 @@ static size_t neo_parse(neo_jit *jit, unsigned depth) {
             neo_text_literal(&jit->cursor,&bytes);
         if (!valid) { return 0; }
         size_t length=(size_t)(jit->cursor-start);
-        if (length>=sizeof(cell->atom)) { return 0; }
-        memcpy(cell->atom,start,length);
+        if (length>=NEO_VALUE_CAPACITY) { return 0; }
+        if (!neo_cell_set_atom(jit,cell,start,length)) { return 0; }
         return id;
     }
-    size_t limit=*jit->cursor=='#' ? sizeof(cell->atom) : 64u;
+    size_t limit=*jit->cursor=='#' ? NEO_VALUE_CAPACITY : 64u;
+    const char *start=jit->cursor;
     size_t length=0;
     while (*jit->cursor && !strchr("() \r\n\t",*jit->cursor)) {
         unsigned char c=(unsigned char)*jit->cursor++;
         if (length>=limit-1 || c<33 || c>126 || c=='"') { return 0; }
-        cell->atom[length++]=(char)c;
+        ++length;
     }
+    if (!neo_cell_set_atom(jit,cell,start,length)) { return 0; }
     if (cell->atom[0]=='#') {
         const char *end=cell->atom;
         size_t bytes;
@@ -251,6 +558,84 @@ static size_t neo_signature(const neo_jit *jit, size_t first, size_t *count) {
     }
     return id;
 }
+static char neo_contract_kind(const char *name) {
+    const char *names[]={"integer","text","bytes","vector","ref","f64","f64-vector","any"};
+    const char kinds[]={'i','"','#','[','@','f','d','*'};
+    for (size_t i=0;i<sizeof(kinds);++i) { if (!strcmp(name,names[i])) { return kinds[i]; } }
+    return 0;
+}
+
+/* Contracts name a local operation by role and selector. They are ordinary
+   graph metadata; an editor need not execute or enforce them to inspect them.
+   Invocation checks use the contract belonging to the resolved definition. */
+static size_t neo_contract_inputs(const neo_jit *jit,size_t owner,size_t member,char *result) {
+    size_t method_tag=jit->cells[member].child,method_name=jit->cells[method_tag].next;
+    size_t name=jit->cells[jit->cells[owner].child].next;
+    *result='*';
+    for (size_t item=jit->cells[name].next;item;item=jit->cells[item].next) {
+        size_t tag=jit->cells[item].child,role=jit->cells[tag].next,target=jit->cells[role].next;
+        if (!neo_is(jit,tag,"contract") || !neo_is(jit,role,jit->cells[method_tag].atom) ||
+            !neo_is(jit,target,jit->cells[method_name].atom)) { continue; }
+        size_t first=jit->cells[target].next,arrow=first;
+        while (arrow && !neo_is(jit,arrow,"->")) { arrow=jit->cells[arrow].next; }
+        *result=neo_contract_kind(jit->cells[jit->cells[arrow].next].atom);
+        return first;
+    }
+    return 0;
+}
+
+static char neo_result_kind(unsigned kind) {
+    const char kinds[]={'i','"','#','[','@','f',0,'d'};
+    return kind<sizeof(kinds) ? kinds[kind] : 0;
+}
+
+static bool neo_contract_accepts(const neo_jit *jit,size_t declaration,char actual) {
+    char expected=neo_contract_kind(jit->cells[declaration].atom);
+    return !declaration || expected=='*' || expected==(actual ? actual : 'i');
+}
+
+static char neo_explicit_return_kind(const neo_jit *jit,size_t op) {
+    if (neo_is(jit,op,"return")) { return 'i'; }
+    if (neo_is(jit,op,"return-text")) { return '"'; }
+    if (neo_is(jit,op,"return-bytes")) { return '#'; }
+    if (neo_is(jit,op,"return-vector")) { return '['; }
+    if (neo_is(jit,op,"return-ref")) { return '@'; }
+    if (neo_is(jit,op,"return-f64")) { return 'f'; }
+    if (neo_is(jit,op,"return-f64-vector")) { return 'd'; }
+    return 0;
+}
+
+static bool neo_contract_return_tags(const neo_jit *jit,size_t form,char expected) {
+    size_t op=jit->cells[form].child;
+    if (!op) { return true; }
+    char kind=neo_explicit_return_kind(jit,op);
+    if (kind && kind!=expected) { return false; }
+    for (size_t child=jit->cells[op].next;child;child=jit->cells[child].next) {
+        if (!neo_contract_return_tags(jit,child,expected)) { return false; }
+    }
+    return true;
+}
+
+/* Rich contracts require an explicit matching return on every normal tail
+   path. Failure and nontermination remain possible; this is not a totality
+   proof. The walk sees argument expressions, never a called method's body. */
+static bool neo_contract_tail(const neo_jit *jit,size_t form,char expected) {
+    size_t op=jit->cells[form].child,a=jit->cells[op].next,b=jit->cells[a].next;
+    if (neo_explicit_return_kind(jit,op)==expected) { return true; }
+    if (neo_is(jit,op,"if")) {
+        size_t alternative=jit->cells[b].next;
+        return alternative && neo_contract_tail(jit,b,expected) && neo_contract_tail(jit,alternative,expected);
+    }
+    if (neo_is(jit,op,"require")) { return neo_contract_tail(jit,b,expected); }
+    if (neo_is(jit,op,"let")) { return neo_contract_tail(jit,jit->cells[b].next,expected); }
+    if (neo_is(jit,op,"do")) {
+        if (!a) { return false; }
+        while (jit->cells[a].next) { a=jit->cells[a].next; }
+        return neo_contract_tail(jit,a,expected);
+    }
+    return false;
+}
+
 static bool neo_validate(const neo_jit *jit) {
     if (!jit->objects) { return false; }
     for (size_t id=jit->objects; id; id=jit->cells[id].next) {
@@ -263,6 +648,33 @@ static bool neo_validate(const neo_jit *jit) {
         for (size_t item=jit->cells[name].next; item; item=jit->cells[item].next) {
             tag=jit->cells[item].child;
             size_t label=jit->cells[tag].next, value=jit->cells[label].next;
+            if (neo_is(jit,tag,"contract")) {
+                if ((!neo_is(jit,label,"handler") && !neo_is(jit,label,"knight")) || !neo_name(&jit->cells[value])) {
+                    return false;
+                }
+                size_t method=neo_member(jit,id,jit->cells[label].atom,jit->cells[value].atom),count=0;
+                if (!method) { return false; }
+                size_t method_name=jit->cells[jit->cells[method].child].next;
+                size_t body=neo_signature(jit,jit->cells[method_name].next,&count);
+                if (!body) { return false; }
+                size_t input=jit->cells[value].next;
+                for (size_t i=0;i<count;++i) {
+                    if (!input || jit->cells[input].child || !neo_contract_kind(jit->cells[input].atom)) { return false; }
+                    input=jit->cells[input].next;
+                }
+                size_t output=jit->cells[input].next;
+                if (!neo_is(jit,input,"->") || !output || jit->cells[output].child ||
+                    !neo_contract_kind(jit->cells[output].atom) || jit->cells[output].next) { return false; }
+                char result=neo_contract_kind(jit->cells[output].atom);
+                if (result!='*' && (!neo_contract_return_tags(jit,body,result) ||
+                    (result!='i' && !neo_contract_tail(jit,body,result)))) { return false; }
+                for (size_t prior=jit->cells[name].next;prior!=item;prior=jit->cells[prior].next) {
+                    size_t head=jit->cells[prior].child,role=jit->cells[head].next,target=jit->cells[role].next;
+                    if (neo_is(jit,head,"contract") && neo_is(jit,role,jit->cells[label].atom) &&
+                        neo_is(jit,target,jit->cells[value].atom)) { return false; }
+                }
+                continue;
+            }
             if (neo_is(jit,tag,"package")) {
                 if (packaged || !neo_name(&jit->cells[label]) || value) { return false; }
                 packaged=true;
@@ -408,8 +820,10 @@ static size_t neo_argument_literal(const neo_jit *jit, size_t form,
 enum { NEO_TEXT_TOKEN_OFFSET=8+NEO_VALUE_CAPACITY,
        NEO_TEXT_RESULT=NEO_CELLS+NEO_DEPTH*NEO_MAX_ARGUMENTS,
        NEO_IO_TEXT=NEO_TEXT_RESULT+1+NEO_DEPTH,
-       NEO_ARG_TEXT=NEO_IO_TEXT+NEO_DEFERRED_LIMIT };
-_Static_assert(NEO_TEXT_WORDS*4>=NEO_TEXT_TOKEN_OFFSET+sizeof(((neo_cell *)0)->atom),
+       NEO_ARG_TEXT=NEO_IO_TEXT+NEO_DEFERRED_LIMIT,
+       NEO_RECURSION_SLOT=NEO_VALUE_RECORDS-1,
+       NEO_RECURSION_LIMIT=256 };
+_Static_assert(NEO_TEXT_WORDS*4>=NEO_TEXT_TOKEN_OFFSET+NEO_VALUE_CAPACITY,
                "text staging record must hold the serialized atom");
 _Static_assert(NEO_TEXT_WORDS*4%16==0, "text copy uses whole 16-byte chunks");
 _Static_assert(NEO_VALUE_CAPACITY>=NEO_VECTOR_LIMIT*8, "decoded record must hold binary64 vectors");
@@ -496,6 +910,82 @@ static bool neo_deferred_store(neo_jit *jit, uint32_t word) {
     return NEO_MACHINE(jit,REQUEST_STORE,NEO_DEFERRED_BASE*4u,(NEO_DEFERRED_BASE+1u+word)*4u);
 }
 
+static bool neo_form_calls_knight(neo_jit *jit, size_t form, size_t target_member,
+                                  size_t scope_object, size_t *visited, size_t *visited_count) {
+    if (!form) { return false; }
+    const neo_cell *cell=&jit->cells[form];
+    if (!cell->child) { return false; }
+    size_t op=cell->child;
+    if (neo_is(jit,op,"call") || neo_is(jit,op,"call-text") || neo_is(jit,op,"call-bytes") ||
+        neo_is(jit,op,"call-vector") || neo_is(jit,op,"call-f64") || neo_is(jit,op,"call-f64-vector")) {
+        size_t a=jit->cells[op].next, b=jit->cells[a].next;
+        size_t receiver=0;
+        if (neo_is(jit,a,"self")) { receiver=scope_object; }
+        else if (jit->cells[a].atom[0]=='@') { receiver=neo_object(jit,jit->cells[a].atom+1); }
+        /* A reference parameter can close a cycle through another function
+           object. Follow every package-local candidate for its selector during
+           cycle discovery. Runtime dispatch still checks the actual identity;
+           this conservative walk only decides whether native frames are needed. */
+        if (neo_name(&jit->cells[b])) {
+            for (size_t candidate=receiver ? receiver : jit->objects; candidate;
+                 candidate=receiver ? 0 : jit->cells[candidate].next) {
+                if (!receiver && !neo_same_package(jit,scope_object,candidate)) { continue; }
+                size_t owner=0;
+                size_t member=neo_behavior(jit,candidate,"knight",jit->cells[b].atom,&owner);
+                if (member==target_member) { return true; }
+                if (member) {
+                    bool seen=false;
+                    for (size_t i=0; i<*visited_count; ++i) {
+                        if (visited[i]==member) { seen=true; break; }
+                    }
+                    if (!seen && *visited_count<NEO_DEPTH) {
+                        visited[(*visited_count)++]=member;
+                        size_t tag=jit->cells[member].child;
+                        size_t label=jit->cells[tag].next, name=jit->cells[label].next, count=0;
+                        size_t body=neo_signature(jit,name,&count);
+                        if (neo_form_calls_knight(jit,body,target_member,candidate,visited,visited_count)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (size_t child=cell->child; child; child=jit->cells[child].next) {
+        if (neo_form_calls_knight(jit,child,target_member,scope_object,visited,visited_count)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool neo_knight_is_recursive(neo_jit *jit, size_t member, size_t object) {
+    size_t visited[NEO_DEPTH];
+    size_t visited_count=1;
+    visited[0]=member;
+    size_t tag=jit->cells[member].child;
+    size_t label=jit->cells[tag].next, name=jit->cells[label].next, count=0;
+    size_t body=neo_signature(jit,name,&count);
+    return neo_form_calls_knight(jit,body,member,object,visited,&visited_count);
+}
+
+static size_t neo_register_subroutine(neo_jit *jit, size_t member, size_t object, size_t owner,
+                                      const char kinds[NEO_MAX_ARGUMENTS],unsigned result) {
+    for (size_t i=0; i<jit->sub_count; ++i) {
+        if (jit->sub_members[i]==member && jit->sub_objects[i]==object && jit->sub_results[i]==result &&
+            !memcmp(jit->sub_kinds[i],kinds,NEO_MAX_ARGUMENTS)) { return i; }
+    }
+    if (jit->sub_count>=NEO_DEPTH) { return NEO_DEPTH; }
+    size_t idx=jit->sub_count++;
+    jit->sub_members[idx]=member;
+    jit->sub_objects[idx]=object;
+    jit->sub_owners[idx]=owner;
+    jit->sub_offsets[idx]=0;
+    memcpy(jit->sub_kinds[idx],kinds,NEO_MAX_ARGUMENTS);
+    jit->sub_results[idx]=result;
+    return idx;
+}
+
 static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *parameter,
                                size_t self, unsigned depth);
 
@@ -508,6 +998,7 @@ static unsigned char neo_f64_instruction(const neo_jit *jit, size_t op) {
 }
 
 static const char *neo_compile_sequence_operation(neo_jit *,size_t,const neo_binding *,size_t,unsigned,uint32_t *);
+static const char *neo_compile_sequence_update(neo_jit *,size_t,const neo_binding *,size_t,unsigned,char,uint32_t *);
 static bool neo_text_compare(neo_jit *,uint32_t,uint32_t,bool,neo_machine_comparison);
 static bool neo_text_guard(neo_jit *,bool,uint32_t);
 
@@ -537,7 +1028,14 @@ static const char *neo_compile_f64(neo_jit *jit, size_t form, const neo_binding 
         if (failure) { return failure; }
         if (source) {
             if (!second || jit->cells[second].next) { return "expected vector and integer index"; }
-            failure=neo_compile(jit,second,scope,self,depth+1);
+            if (depth+3>=NEO_DEPTH) { return "indexed read depth exceeded"; }
+
+            /* Index expressions may send messages. Read the captured value,
+               including its original length, rather than the changed slot. */
+            uint32_t captured=neo_text_record(jit,NEO_TEXT_RESULT+1u+depth);
+            if (!neo_emit_text_copy(jit,captured,source)) { return "code limit exceeded"; }
+            source=captured;
+            failure=neo_compile(jit,second,scope,self,depth+2);
             if (failure) { return failure; }
             if (!NEO_MACHINE(jit,COMPARE_WORD,source+4u) ||
                 !NEO_MACHINE0(jit,BRANCH_BELOW)) { return "code limit exceeded"; }
@@ -608,7 +1106,8 @@ static const char *neo_compile_f64(neo_jit *jit, size_t form, const neo_binding 
     }
     failure=neo_compile_f64(jit,second,scope,self,depth+1);
     if (failure) { return failure; }
-    return NEO_MACHINE(jit,F64_LEFT,saved) && NEO_MACHINE(jit,F64_BINARY,instruction) ?
+    return NEO_MACHINE(jit,F64_LEFT,saved) && NEO_MACHINE(jit,F64_BINARY,instruction) &&
+        NEO_MACHINE(jit,GUARD_F64,16,NEO_STACK) ?
         NULL : "code limit exceeded";
 #endif
 }
@@ -617,6 +1116,10 @@ static const char *neo_compile_sequence_source(neo_jit *jit, size_t form, const 
                                            size_t self, unsigned depth, char kind, uint32_t *offset) {
     *offset=neo_text_location(jit,form,scope,self,kind);
     size_t op=jit->cells[form].child;
+    if ((kind=='#' && neo_is(jit,op,"bytes-with")) ||
+        (kind=='[' && neo_is(jit,op,"vector-with"))) {
+        return neo_compile_sequence_update(jit,form,scope,self,depth,kind,offset);
+    }
     if ((kind=='"' && (neo_is(jit,op,"text-concat") || neo_is(jit,op,"text-slice"))) ||
         (kind=='#' && (neo_is(jit,op,"bytes-concat") || neo_is(jit,op,"bytes-slice"))) ||
         (kind=='[' && (neo_is(jit,op,"vector-concat") || neo_is(jit,op,"vector-slice")))) {
@@ -726,6 +1229,29 @@ static const char *neo_sequence_input(neo_jit *jit,size_t form,const neo_binding
     if (failure) { return failure; }
     if (source) { return neo_emit_text_copy(jit,target,source) ? NULL : "code limit exceeded"; }
     size_t literal=neo_argument_literal(jit,form,scope,self);
+    if (kind=='@') {
+        const char *name=jit->cells[literal].atom;
+        size_t object=*name=='@' ? neo_object(jit,name+1) : 0;
+        if (!object || !neo_same_package(jit,jit->scope_object,object)) { return "unavailable object reference"; }
+        return NEO_MACHINE(jit,STORE_WORD,target+4u,(uint32_t)object) &&
+            NEO_MACHINE(jit,STORE_BYTE,target+NEO_TEXT_TOKEN_OFFSET,0) ? NULL : "code limit exceeded";
+    }
+    if (kind=='d') {
+        const char *token=jit->cells[literal].atom;
+        size_t count;
+        double values[NEO_VECTOR_LIMIT];
+        if (!neo_f64_vector_literal(&token,&count,values) || *token) { return "expected a binary64 vector"; }
+        for (size_t i=0; i<count; ++i) {
+            uint64_t bits;
+            memcpy(&bits,&values[i],sizeof(bits));
+            if (!NEO_MACHINE(jit,STORE_WORD,target+8u+(uint32_t)i*8u,(uint32_t)bits) ||
+                !NEO_MACHINE(jit,STORE_WORD,target+12u+(uint32_t)i*8u,(uint32_t)(bits>>32))) {
+                return "code limit exceeded";
+            }
+        }
+        return NEO_MACHINE(jit,STORE_WORD,target+4u,(uint32_t)count) &&
+            NEO_MACHINE(jit,STORE_BYTE,target+NEO_TEXT_TOKEN_OFFSET,0) ? NULL : "code limit exceeded";
+    }
     if (jit->cells[literal].atom[0]!=kind) { return kind=='#' ? "expected a byte value" : "expected a text value"; }
     if (kind=='[') {
         const char *token=jit->cells[literal].atom;
@@ -739,10 +1265,65 @@ static const char *neo_sequence_input(neo_jit *jit,size_t form,const neo_binding
             }
         }
 
-        return NEO_MACHINE(jit,STORE_WORD,target+4u,(uint32_t)count) ? NULL : "code limit exceeded";
+        return NEO_MACHINE(jit,STORE_WORD,target+4u,(uint32_t)count) &&
+            NEO_MACHINE(jit,STORE_BYTE,target+NEO_TEXT_TOKEN_OFFSET,0) ? NULL : "code limit exceeded";
     }
     return neo_emit_byte_literal(jit,target,jit->cells[literal].atom);
 }
+/* An indexed update returns a fresh value record. No store below addresses the
+   source slot: even a later operand which mutates that slot cannot alter the
+   captured input. Bounds failures use the normal transactional send failure. */
+static const char *neo_compile_sequence_update(neo_jit *jit,size_t form,
+    const neo_binding *scope,size_t self,unsigned depth,char kind,uint32_t *offset) {
+    if (depth+3>=NEO_DEPTH) { return "sequence update depth exceeded"; }
+
+    size_t op=jit->cells[form].child;
+    size_t source=jit->cells[op].next;
+    size_t index=jit->cells[source].next;
+    size_t value=jit->cells[index].next;
+    if (!source || !index || !value || jit->cells[value].next) {
+        return "sequence update expects source, index and value";
+    }
+
+    uint32_t target=neo_text_record(jit,NEO_TEXT_RESULT+1u+depth);
+    uint32_t saved_index=depth*NEO_FRAME;
+    uint32_t saved_value=saved_index+4u;
+    const char *failure=neo_sequence_input(jit,source,scope,self,depth+2,target,kind);
+    if (failure) { return failure; }
+
+    failure=neo_compile(jit,index,scope,self,depth+2);
+    if (failure) { return failure; }
+    if (!NEO_MACHINE(jit,STORE_LOCAL,saved_index) ||
+        !neo_text_compare(jit,saved_index,0,true,NEO_COMPARE_LESS) || !neo_text_guard(jit,true,13) ||
+        !NEO_MACHINE(jit,LOAD_WORD,target+4u) || !NEO_MACHINE(jit,BINARY_LEFT,saved_index) ||
+        !NEO_MACHINE(jit,COMPARE,NEO_COMPARE_LESS) || !neo_text_guard(jit,false,13)) {
+        return "code limit exceeded";
+    }
+
+    failure=neo_compile(jit,value,scope,self,depth+2);
+    if (failure) { return failure; }
+    if (!NEO_MACHINE(jit,STORE_LOCAL,saved_value)) { return "code limit exceeded"; }
+
+    if (kind=='#' &&
+        (!neo_text_compare(jit,saved_value,0,true,NEO_COMPARE_LESS) || !neo_text_guard(jit,true,14) ||
+         !neo_text_compare(jit,saved_value,255,true,NEO_COMPARE_GREATER) || !neo_text_guard(jit,true,14))) {
+        return "code limit exceeded";
+    }
+
+    /* Invalidate the copied spelling. Worker-boundary serialization rebuilds
+       it from the updated raw payload after native execution succeeds. */
+    if (!NEO_MACHINE(jit,LOAD_LOCAL,saved_value) ||
+        !(kind=='#' ? NEO_MACHINE(jit,STORE_BYTE_INDEXED,target+8u,saved_index) :
+                      NEO_MACHINE(jit,STORE_WORD_INDEXED,target+8u,saved_index)) ||
+        !NEO_MACHINE(jit,STORE_WORD,target,kind=='#' ? 2u : 3u) ||
+        !NEO_MACHINE(jit,STORE_BYTE,target+NEO_TEXT_TOKEN_OFFSET,0)) {
+        return "code limit exceeded";
+    }
+
+    *offset=target;
+    return NULL;
+}
+
 static const char *neo_compile_sequence_operation(neo_jit *jit,size_t form,const neo_binding *scope,size_t self,unsigned depth,uint32_t *offset) {
     if (depth+5>=NEO_DEPTH) { return "text operation depth exceeded"; }
     size_t op=jit->cells[form].child,a=jit->cells[op].next,b=jit->cells[a].next,c=jit->cells[b].next;
@@ -896,7 +1477,7 @@ static const char *neo_bind_value(neo_jit *jit, size_t form, const neo_binding *
                 if (source_failure) { return source_failure; }
                 kind='[';
             }
-            if (!source && self) {
+            if (!source) {
                 source_failure=neo_compile_sequence_source(jit,form,parameter,self,depth,'@',&source);
                 if (source_failure) { return source_failure; }
                 kind='@';
@@ -966,6 +1547,59 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
         uint32_t ignored=0;
         return neo_compile_sequence_operation(jit,form,parameter,self,depth,&ignored);
     }
+    if (neo_is(jit,op,"text-equal") || neo_is(jit,op,"bytes-equal") || neo_is(jit,op,"vector-equal")) {
+        bool vector=neo_is(jit,op,"vector-equal");
+        char kind=vector ? '[' : neo_is(jit,op,"text-equal") ? '"' : '#';
+        if (!a || !b || c) { return "equality expects two operands"; }
+        if (depth+4>=NEO_DEPTH) { return "sequence equality depth exceeded"; }
+
+        /* Literal operands have no live record. Materialize both operands and
+           snapshot the first before the second can mutate its source slot. */
+        uint32_t first=neo_text_record(jit,NEO_TEXT_RESULT+1u+depth);
+        uint32_t second=neo_text_record(jit,NEO_TEXT_RESULT+2u+depth);
+        const char *failure=neo_sequence_input(jit,a,parameter,self,depth+3,first,kind);
+        if (failure) { return failure; }
+        failure=neo_sequence_input(jit,b,parameter,self,depth+3,second,kind);
+        if (failure) { return failure; }
+        uint32_t slot=depth*NEO_FRAME;
+        uint32_t len_slot=slot+4u, idx_slot=slot+8u;
+        if (!NEO_MACHINE(jit,LOAD_WORD,first+4u) || !NEO_MACHINE(jit,STORE_LOCAL,len_slot) ||
+            !NEO_MACHINE(jit,LOAD_WORD,second+4u) || !NEO_MACHINE(jit,BINARY_LEFT,len_slot) ||
+            !NEO_MACHINE(jit,COMPARE,(uint32_t)NEO_COMPARE_EQUAL) || !NEO_MACHINE0(jit,BRANCH_ZERO)) {
+            return "code limit exceeded";
+        }
+        size_t len_mismatch=jit->branch;
+        if (!NEO_MACHINE0(jit,ZERO) || !NEO_MACHINE(jit,STORE_LOCAL,idx_slot)) { return "code limit exceeded"; }
+        size_t loop=jit->length;
+        if (!NEO_MACHINE(jit,LOAD_LOCAL,idx_slot) || !NEO_MACHINE(jit,BINARY_LEFT,len_slot) ||
+            !NEO_MACHINE(jit,COMPARE,(uint32_t)NEO_COMPARE_GREATER) || !NEO_MACHINE0(jit,BRANCH_ZERO)) {
+            return "code limit exceeded";
+        }
+        size_t done_loop=jit->branch;
+        /* Vector indices count int32 elements, not bytes. The backend owns
+           address scaling; the loop has already checked the element bound. */
+        if (!(vector ? NEO_MACHINE(jit,LOAD_WORD_INDEXED,first+8u,idx_slot) :
+              NEO_MACHINE(jit,LOAD_BYTE_INDEXED,first+8u,idx_slot)) || !NEO_MACHINE(jit,STORE_LOCAL,slot) ||
+            !(vector ? NEO_MACHINE(jit,LOAD_WORD_INDEXED,second+8u,idx_slot) :
+              NEO_MACHINE(jit,LOAD_BYTE_INDEXED,second+8u,idx_slot)) || !NEO_MACHINE(jit,BINARY_LEFT,slot) ||
+            !NEO_MACHINE(jit,COMPARE,(uint32_t)NEO_COMPARE_EQUAL) || !NEO_MACHINE0(jit,BRANCH_ZERO)) {
+            return "code limit exceeded";
+        }
+        size_t byte_mismatch=jit->branch;
+        if (!NEO_MACHINE(jit,CONSTANT,1) || !NEO_MACHINE(jit,BINARY_LEFT,idx_slot) ||
+            !NEO_MACHINE0(jit,ADD) || !NEO_MACHINE(jit,STORE_LOCAL,idx_slot) || !NEO_MACHINE0(jit,JUMP)) {
+            return "code limit exceeded";
+        }
+        neo_patch_branch(jit,jit->branch,loop);
+        neo_patch_branch(jit,done_loop,jit->length);
+        if (!NEO_MACHINE(jit,CONSTANT,1) || !NEO_MACHINE0(jit,JUMP)) { return "code limit exceeded"; }
+        size_t done=jit->branch;
+        neo_patch_branch(jit,len_mismatch,jit->length);
+        neo_patch_branch(jit,byte_mismatch,jit->length);
+        if (!NEO_MACHINE0(jit,ZERO)) { return "code limit exceeded"; }
+        neo_patch_branch(jit,done,jit->length);
+        return NULL;
+    }
     bool store_read=neo_is(jit,op,"store-read"), store_write=neo_is(jit,op,"store-write");
     bool store_delete=neo_is(jit,op,"store-delete"), store_list=neo_is(jit,op,"store-list");
     bool store=store_read || store_write || store_delete || store_list;
@@ -1020,7 +1654,7 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
                     !neo_deferred_store(jit,4))) { failure="code limit exceeded"; }
             }
         } else {
-            failure=store ? (NEO_MACHINE(jit,CONSTANT,store_delete ? 0u : 31u) ? NULL : "code limit exceeded") :
+            failure=store ? (NEO_MACHINE(jit,CONSTANT,store_delete ? 0u : NEO_IO_BYTES) ? NULL : "code limit exceeded") :
                 neo_compile(jit,payload,parameter,self,depth+1);
             if (!failure && !neo_deferred_store(jit,4)) { failure="code limit exceeded"; }
         }
@@ -1101,7 +1735,27 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
             !NEO_MACHINE(jit,CONSTANT,1)) { return "code limit exceeded"; }
         return NULL;
     }
+    if (neo_is(jit,op,"f64-equal") || neo_is(jit,op,"f64-less") || neo_is(jit,op,"f64-greater")) {
+        if (!a || !b || c) { return "binary64 comparison expects two operands"; }
+        const char *failure=neo_compile_f64(jit,a,parameter,self,depth+1);
+        if (failure) { return failure; }
+        uint32_t saved=depth*NEO_FRAME;
+        if (!NEO_MACHINE(jit,STORE_F64_LOCAL,saved)) { return "code limit exceeded"; }
+        failure=neo_compile_f64(jit,b,parameter,self,depth+1);
+        if (failure) { return failure; }
+        unsigned comparison=neo_is(jit,op,"f64-equal") ? NEO_COMPARE_EQUAL :
+            neo_is(jit,op,"f64-less") ? NEO_COMPARE_LESS : NEO_COMPARE_GREATER;
+        return NEO_MACHINE(jit,F64_LEFT,saved) && NEO_MACHINE(jit,COMPARE_F64,comparison) ?
+            NULL : "code limit exceeded";
+    }
     if (neo_is(jit,op,"f64-vector-length")) {
+        if (!a || b) { return "f64-vector-length expects one binary64 vector"; }
+        uint32_t source=0;
+        const char *failure=neo_compile_sequence_source(jit,a,parameter,self,depth,'d',&source);
+        if (failure) { return failure; }
+        if (source) {
+            return NEO_MACHINE(jit,LOAD_WORD,source+4u) ? NULL : "code limit exceeded";
+        }
         const char *literal=jit->cells[neo_bound_literal(jit,a,parameter)].atom;
         size_t count;
         if (!a || b || !neo_f64_vector_literal(&literal,&count,NULL) || *literal) {
@@ -1270,7 +1924,7 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
         if (!a || (indexed ? !b || c : b!=0)) {
             return "invalid sequence operation operands";
         }
-                uint32_t offset;
+        uint32_t offset;
         const char *source_failure=neo_compile_sequence_source(jit,a,parameter,self,depth,
             vector ? '[' : binary ? '#' : '"',&offset);
         if (source_failure) { return source_failure; }
@@ -1279,8 +1933,25 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
                 return NEO_MACHINE(jit,LOAD_WORD,offset+4u) ?
                     NULL : "code limit exceeded";
             }
-            const char *failure=neo_compile(jit,b,parameter,self,depth+1);
+            if (depth+3>=NEO_DEPTH) { return "indexed read depth exceeded"; }
+
+            /* Keep both payload and length stable while the index is evaluated.
+               Deeper temporaries cannot reuse this snapshot record. */
+            uint32_t captured=neo_text_record(jit,NEO_TEXT_RESULT+1u+depth);
+            if (!neo_emit_text_copy(jit,captured,offset)) { return "code limit exceeded"; }
+            offset=captured;
+            const char *failure=neo_compile(jit,b,parameter,self,depth+2);
             if (failure) { return failure; }
+            /* A valid vector element may itself be -1. Reject invalid indexes
+               explicitly instead of exposing the backend's legacy sentinel.
+               Keep the captured length, including when the index mutates its
+               original receiver slot. Restore the index after both guards. */
+            uint32_t index=depth*NEO_FRAME;
+            if (!NEO_MACHINE(jit,STORE_LOCAL,index) ||
+                !neo_text_compare(jit,index,0,true,NEO_COMPARE_LESS) || !neo_text_guard(jit,true,13) ||
+                !NEO_MACHINE(jit,LOAD_WORD,offset+4u) || !NEO_MACHINE(jit,BINARY_LEFT,index) ||
+                !NEO_MACHINE(jit,COMPARE,NEO_COMPARE_LESS) || !neo_text_guard(jit,false,13) ||
+                !NEO_MACHINE(jit,LOAD_LOCAL,index)) { return "code limit exceeded"; }
             return NEO_MACHINE(jit,SEQUENCE_AT,offset,(uint32_t)vector) ?
                 NULL : "code limit exceeded";
         }
@@ -1300,6 +1971,11 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
 
         const char *failure=neo_compile(jit,b,parameter,self,depth+1);
         if (failure) { return failure; }
+        uint32_t index=depth*NEO_FRAME;
+        if (!NEO_MACHINE(jit,STORE_LOCAL,index) ||
+            !neo_text_compare(jit,index,0,true,NEO_COMPARE_LESS) || !neo_text_guard(jit,true,13) ||
+            !neo_text_compare(jit,index,(uint32_t)bytes,true,NEO_COMPARE_LESS) || !neo_text_guard(jit,false,13) ||
+            !NEO_MACHINE(jit,LOAD_LOCAL,index)) { return "code limit exceeded"; }
         /* An unsigned bounds check also rejects negative indices. The jump
            skips the literal bytes, which share the execute/read code page. */
         if (!(vector ? NEO_MACHINE(jit,TABLE_I32,(uint32_t)bytes) :
@@ -1358,6 +2034,20 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
         if (failure) { return failure; }
         neo_patch_branch(jit,end,jit->length);
         return NULL;
+    }
+    if (neo_is(jit,op,"require")) {
+        if (!a || !b || c) { return "require expects a predicate and expression"; }
+
+        /* Contracts inspect explicit inputs without acquiring handler effects.
+           The protected expression keeps its original execution context. A
+           false predicate leaves it unevaluated and aborts the whole send. */
+        const char *failure=neo_compile(jit,a,parameter,0,depth+1);
+        if (failure) { return failure; }
+        if (!NEO_MACHINE0(jit,BRANCH_NONZERO)) { return "code limit exceeded"; }
+        size_t accepted=jit->branch;
+        if (!NEO_MACHINE(jit,FAIL,15,NEO_STACK)) { return "code limit exceeded"; }
+        neo_patch_branch(jit,accepted,jit->length);
+        return neo_compile(jit,b,parameter,self,depth+1);
     }
     if (neo_is(jit,op,"while")) {
         if (!self || !a || !b || c) { return "while expects a condition and body in a handler"; }
@@ -1453,17 +2143,24 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
                 return "package selector is not exported";
             }
         }
-        if (!object && send && self && neo_name(&jit->cells[b])) {
+        if (!object && (call || (send && self)) && neo_name(&jit->cells[b])) {
             uint32_t reference=neo_text_location(jit,a,parameter,self,'@');
             if (reference) {
-                size_t *ends=neo_platform_malloc(NEO_CELLS*sizeof(*ends));
-                if (!ends) { return "out of memory"; }
+                size_t *ends=neo_jit_malloc(jit,NEO_CELLS*sizeof(*ends));
+                if (!ends) { return neo_memory_failure(jit); }
                 size_t branches=0;
                 neo_cell saved=jit->cells[a];
                 const char *failure=NULL;
                 for (size_t target=jit->objects; target; target=jit->cells[target].next) {
+                    /* Pure dispatch never considers handlers. A reference is
+                       an identity, not permission to acquire mutable self. */
+                    size_t candidate=neo_behavior(jit,target,call ? "knight" : "handler",jit->cells[b].atom,NULL);
                     if (!neo_same_package(jit,jit->scope_object,target) ||
-                        !neo_behavior(jit,target,"handler",jit->cells[b].atom,NULL)) { continue; }
+                        !candidate) { continue; }
+                    size_t selector=jit->cells[jit->cells[candidate].child].next,expected=0,actual=0;
+                    if (!neo_signature(jit,jit->cells[selector].next,&expected)) { continue; }
+                    for (size_t arg=c;arg;arg=jit->cells[arg].next) { ++actual; }
+                    if (actual!=expected) { continue; }
                     if (!NEO_MACHINE(jit,COMPARE_WORD_CONSTANT,reference+4u,(uint32_t)target) || !NEO_MACHINE0(jit,BRANCH_NOT_EQUAL)) {
                         failure="code limit exceeded";
                         break;
@@ -1476,7 +2173,9 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
                         failure="receiver name exceeds reference limit";
                     } else {
                         jit->cells[a].child=0;
-                        strcpy(jit->cells[a].atom,reference_name);
+                        /* Borrow the stack spelling only while lowering this
+                           receiver branch; the owning cell is restored below. */
+                        jit->cells[a].atom=reference_name;
                         jit->requested_text=destination;
                         failure=neo_compile(jit,form,parameter,self,depth+1);
                     }
@@ -1492,7 +2191,7 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
                     failure="code limit exceeded";
                 }
                 for (size_t i=0; i<branches; ++i) { neo_patch_branch(jit,ends[i],jit->length); }
-                neo_platform_free(ends);
+                neo_jit_free(ends);
                 return failure;
             }
         }
@@ -1505,17 +2204,80 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
         size_t tag=jit->cells[member].child;
         size_t label=jit->cells[tag].next, name=jit->cells[label].next, count;
         size_t body=neo_signature(jit,name,&count);
+        char contract_result;
+        size_t contract=neo_contract_inputs(jit,owner,member,&contract_result);
+        if (contract_result!='*' && contract_result!=neo_result_kind(expected_result)) {
+            return "contract result kind mismatch";
+        }
+        if (!send && !import && neo_knight_is_recursive(jit,member,object)) {
+            neo_binding inputs[NEO_MAX_ARGUMENTS];
+            char kinds[NEO_MAX_ARGUMENTS]={0};
+            size_t arg=c;
+            for (size_t i=0; i<count; ++i) {
+                if (!arg) { return "wrong argument count"; }
+                size_t literal=neo_argument_literal(jit,arg,parameter,self);
+                const char *atom=jit->cells[literal].atom;
+                if (*atom=='@' && !neo_same_package(jit,jit->scope_object,neo_object(jit,atom+1))) {
+                    return "unresolved or unavailable object reference";
+                }
+                inputs[i]=(neo_binding){jit->cells[name].atom,depth*NEO_FRAME+(uint32_t)i*4u,
+                    i ? &inputs[i-1] : NULL,literal,0,0};
+                const char *failure=neo_bind_value(jit,arg,parameter,self,depth,i,&inputs[i]);
+                if (failure) { return failure; }
+                kinds[i]=inputs[i].record_kind;
+                if (!kinds[i] && literal) {
+                    kinds[i]=*atom=='~' ? 'd' : *atom;
+                    uint32_t record=neo_text_record(jit,NEO_CELLS+depth*NEO_MAX_ARGUMENTS+i);
+                    failure=neo_sequence_input(jit,arg,parameter,self,depth+1,record,kinds[i]);
+                    if (failure) { return failure; }
+                    inputs[i].text_offset=record;
+                }
+                if (!neo_contract_accepts(jit,contract,kinds[i])) { return "contract argument kind mismatch"; }
+                if (contract) { contract=jit->cells[contract].next; }
+                arg=jit->cells[arg].next;
+                name=jit->cells[name].next;
+            }
+            if (arg) { return "wrong argument count"; }
+            /* Finish evaluating every operand before touching shared mailboxes.
+               Nested recursive operands preserve these captured rich records
+               through their own activation save/restore. */
+            for (size_t i=0; i<count; ++i) {
+                if (kinds[i]) {
+                    if (!neo_emit_text_copy(jit,(NEO_RECURSION_RICH+(uint32_t)i*NEO_TEXT_WORDS)*4u,
+                                            inputs[i].text_offset)) { return "code limit exceeded"; }
+                } else if (!NEO_MACHINE(jit,LOAD_LOCAL,inputs[i].offset) ||
+                    !NEO_MACHINE(jit,STORE_VALUE,(NEO_RECURSION_ARGUMENT+(uint32_t)i)*4u)) {
+                    return "code limit exceeded";
+                }
+            }
+            size_t sub_idx=neo_register_subroutine(jit,member,object,owner,kinds,expected_result);
+            if (sub_idx>=NEO_DEPTH || jit->sub_reloc_count>=NEO_CELLS) {
+                return "code limit exceeded";
+            }
+            if (!neo_mark_trace(jit,NEO_TRACE_KNIGHT,self,object,owner,jit->cells[b].atom)) {
+                return "trace limit exceeded";
+            }
+            if (!NEO_MACHINE0(jit,CALL)) { return "code limit exceeded"; }
+            jit->sub_relocs[jit->sub_reloc_count]=jit->branch;
+            jit->sub_reloc_targets[jit->sub_reloc_count]=sub_idx;
+            ++jit->sub_reloc_count;
+            if (destination && (!NEO_MACHINE(jit,GUARD_EQUAL,NEO_RECURSION_RESULT*4u,expected_result,expected_result,NEO_STACK) ||
+                !neo_emit_text_copy(jit,destination,NEO_RECURSION_RESULT*4u))) { return "code limit exceeded"; }
+            return NULL;
+        }
         neo_binding bindings[NEO_MAX_ARGUMENTS];
         for (size_t i=0; i<count; ++i) {
             if (!c) { return "wrong argument count"; }
             size_t text=neo_argument_literal(jit,c,parameter,self);
             const char *atom=jit->cells[text].atom;
-            if (*atom=='@' && (!send || !neo_same_package(jit,jit->scope_object,neo_object(jit,atom+1)))) {
+            if (*atom=='@' && !neo_same_package(jit,jit->scope_object,neo_object(jit,atom+1))) {
                 return "unresolved or unavailable object reference";
             }
             bindings[i]=(neo_binding){jit->cells[name].atom,depth*NEO_FRAME+(uint32_t)i*4u,
                                       i ? &bindings[i-1] : NULL,text,0,0};
             if (import) {
+                if (!neo_contract_accepts(jit,contract,'i')) { return "contract argument kind mismatch"; }
+                if (contract) { contract=jit->cells[contract].next; }
                 const char *failure=neo_compile(jit,c,parameter,self,depth+1);
                 if (failure) { return failure; }
                 if (!NEO_MACHINE(jit,STORE_LOCAL,bindings[i].offset)) {
@@ -1527,6 +2289,13 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
             }
             const char *failure=neo_bind_value(jit,c,parameter,self,depth,i,&bindings[i]);
             if (failure) { return failure; }
+            char actual=bindings[i].record_kind;
+            if (!actual && bindings[i].literal) {
+                actual=jit->cells[bindings[i].literal].atom[0];
+                if (actual=='~') { actual='d'; }
+            }
+            if (!neo_contract_accepts(jit,contract,actual)) { return "contract argument kind mismatch"; }
+            if (contract) { contract=jit->cells[contract].next; }
             name=jit->cells[name].next;
             c=jit->cells[c].next;
         }
@@ -1553,11 +2322,12 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
         return NULL;
     }
     bool add=neo_is(jit,op,"+"), subtract=neo_is(jit,op,"-");
+    bool divide=neo_is(jit,op,"/"), modulo=neo_is(jit,op,"%");
     bool equal=neo_is(jit,op,"="), less=neo_is(jit,op,"<"), greater=neo_is(jit,op,">");
     bool comparison=equal || less || greater;
     if (comparison && (!a || !b || c)) { return "comparison expects two forms"; }
     if (!comparison && (self || !a || !b || c ||
-                        (!add && !subtract && !neo_is(jit,op,"*")))) {
+                        (!add && !subtract && !divide && !modulo && !neo_is(jit,op,"*")))) {
         return "invalid Knight expression";
     }
     const char *failure=neo_compile(jit,a,parameter,self,depth+1);
@@ -1576,7 +2346,9 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
             NULL : "code limit exceeded";
     }
     bool emitted=add ? NEO_MACHINE0(jit,ADD) :
-        subtract ? NEO_MACHINE0(jit,SUBTRACT) : NEO_MACHINE0(jit,MULTIPLY);
+        subtract ? NEO_MACHINE0(jit,SUBTRACT) :
+        divide ? NEO_MACHINE0(jit,DIVIDE) :
+        modulo ? NEO_MACHINE0(jit,MODULO) : NEO_MACHINE0(jit,MULTIPLY);
     if (!emitted || jit->jumps>=NEO_CELLS || !NEO_MACHINE0(jit,BRANCH_OVERFLOW)) {
         return "code limit exceeded";
     }
@@ -1585,6 +2357,8 @@ static const char *neo_compile(neo_jit *jit, size_t form, const neo_binding *par
 }
 
 static const char *neo_prepare(neo_jit *jit, size_t body, size_t receiver, unsigned rights, size_t parameters, size_t count) {
+    jit->prepared_valid=false;
+    if (jit->compile_attempts<UINT64_MAX) { ++jit->compile_attempts; }
     jit->scope_object=receiver ? receiver : jit->receiver;
     jit->length=0;
     jit->branch=0;
@@ -1593,11 +2367,16 @@ static const char *neo_prepare(neo_jit *jit, size_t body, size_t receiver, unsig
     jit->records_locked=false;
     jit->record_count=0; memset(jit->records,0,sizeof(jit->records));
     for (size_t slot=1;slot<=jit->count;++slot) {
-        if (jit->text_slots[slot][0]) { neo_text_record(jit,slot); }
+        if (neo_live_text(jit,slot)[0]) { neo_text_record(jit,slot); }
     }
     for (size_t i=0;i<jit->argument_count;++i) { neo_text_record(jit,NEO_ARG_TEXT+i); }
+    jit->persistent_records=jit->record_count;
+    jit->activation_words=0;
+    jit->activation_depth=NEO_RECURSION_LIMIT;
     jit->jumps=0;
     jit->return_count=0;
+    jit->sub_count=0;
+    jit->sub_reloc_count=0;
     jit->requested_text=0;
     jit->text_destination=neo_text_record(jit,NEO_TEXT_RESULT);
     jit->trace_count=0;
@@ -1621,10 +2400,87 @@ static const char *neo_prepare(neo_jit *jit, size_t body, size_t receiver, unsig
     if (failure) { return failure; }
     neo_finish_returns(jit,0);
     if (!NEO_MACHINE(jit,RETURN,NEO_STACK)) { return "code limit exceeded"; }
+    for (size_t s_idx=0; s_idx<jit->sub_count; ++s_idx) {
+        size_t sub_member=jit->sub_members[s_idx];
+        size_t sub_object=jit->sub_objects[s_idx];
+        size_t sub_tag=jit->cells[sub_member].child;
+        size_t sub_label=jit->cells[sub_tag].next, sub_name=jit->cells[sub_label].next, sub_argc=0;
+        size_t sub_body=neo_signature(jit,sub_name,&sub_argc);
+        jit->sub_offsets[s_idx]=jit->length;
+        uint32_t rec_base=NEO_RECURSION_CONTROL*4u;
+        if (!NEO_MACHINE(jit,LOAD_WORD,rec_base) ||
+            !NEO_MACHINE(jit,COMPARE_WORD,rec_base+16u) ||
+            !NEO_MACHINE0(jit,BRANCH_BELOW)) {
+            return "code limit exceeded";
+        }
+        size_t rec_ok=jit->branch;
+        if (!NEO_MACHINE(jit,FAIL,17,NEO_STACK)) { return "code limit exceeded"; }
+        neo_patch_branch(jit,rec_ok,jit->length);
+        if (!NEO_MACHINE(jit,SAVE_ACTIVATION,rec_base) ||
+            !NEO_MACHINE(jit,SUB_ENTER,NEO_STACK) ||
+            !NEO_MACHINE(jit,LOAD_WORD,rec_base) ||
+            !NEO_MACHINE(jit,STORE_LOCAL,NEO_MAX_ARGUMENTS*4u) ||
+            !NEO_MACHINE(jit,INCREMENT_WORD,rec_base)) {
+            return "code limit exceeded";
+        }
+        neo_binding sub_bindings[NEO_MAX_ARGUMENTS];
+        for (size_t i=0; i<sub_argc; ++i) {
+            sub_bindings[i]=(neo_binding){jit->cells[sub_name].atom,(uint32_t)i*4u,
+                                          i ? &sub_bindings[i-1] : NULL,0,0,0};
+            char kind=jit->sub_kinds[s_idx][i];
+            if (kind) {
+                uint32_t record=neo_text_record(jit,NEO_CELLS+i);
+                if (!neo_emit_text_copy(jit,record,(NEO_RECURSION_RICH+(uint32_t)i*NEO_TEXT_WORDS)*4u)) {
+                    return "code limit exceeded";
+                }
+                sub_bindings[i].record_kind=kind;
+                sub_bindings[i].text_offset=record;
+            } else if (!NEO_MACHINE(jit,LOAD_WORD,(NEO_RECURSION_ARGUMENT+(uint32_t)i)*4u) ||
+                       !NEO_MACHINE(jit,STORE_LOCAL,sub_bindings[i].offset)) {
+                return "code limit exceeded";
+            }
+            sub_name=jit->cells[sub_name].next;
+        }
+        size_t prev_scope=jit->scope_object;
+        uint32_t previous_destination=jit->text_destination;
+        unsigned result_kind=jit->sub_results[s_idx];
+        uint32_t result_record=neo_text_record(jit,NEO_TEXT_RESULT);
+        jit->scope_object=sub_object;
+        jit->text_destination=result_kind ? result_record : 0;
+        if (result_kind && !NEO_MACHINE(jit,STORE_WORD,result_record,0)) { return "code limit exceeded"; }
+        size_t first_return=jit->return_count;
+        const char *sub_failure=neo_compile(jit,sub_body,sub_argc ? &sub_bindings[sub_argc-1] : NULL,0,2u);
+        jit->scope_object=prev_scope;
+        jit->text_destination=previous_destination;
+        if (sub_failure) { return sub_failure; }
+        neo_finish_returns(jit,first_return);
+        if (result_kind && (!NEO_MACHINE(jit,GUARD_EQUAL,result_record,result_kind,result_kind,NEO_STACK) ||
+            !neo_emit_text_copy(jit,NEO_RECURSION_RESULT*4u,result_record))) { return "code limit exceeded"; }
+        if (!NEO_MACHINE(jit,STORE_LOCAL,NEO_MAX_ARGUMENTS*4u+4u) ||
+            !NEO_MACHINE(jit,LOAD_LOCAL,NEO_MAX_ARGUMENTS*4u) ||
+            !NEO_MACHINE(jit,STORE_VALUE,rec_base) ||
+            !NEO_MACHINE(jit,RESTORE_ACTIVATION,rec_base) ||
+            !NEO_MACHINE(jit,LOAD_LOCAL,NEO_MAX_ARGUMENTS*4u+4u) ||
+            !NEO_MACHINE(jit,SUB_RETURN,NEO_STACK)) {
+            return "code limit exceeded";
+        }
+    }
     size_t overflow=jit->length;
     if (!NEO_MACHINE(jit,FAIL,0,NEO_STACK)) { return "code limit exceeded"; }
     for (size_t i=0; i<jit->jumps; ++i) {
         neo_patch_branch(jit,jit->overflow[i],overflow);
+    }
+    for (size_t i=0; i<jit->sub_reloc_count; ++i) {
+        neo_patch_branch(jit,jit->sub_relocs[i],jit->sub_offsets[jit->sub_reloc_targets[i]]);
+    }
+    if (jit->sub_count) {
+        size_t words=(jit->record_count-jit->persistent_records)*NEO_TEXT_WORDS;
+        if (words) {
+            size_t capacity=(NEO_ACTIVATION_BYTES/sizeof(int32_t))/words;
+            if (!capacity) { return "recursive activation exceeds capacity"; }
+            jit->activation_depth=capacity<NEO_RECURSION_LIMIT ? capacity : NEO_RECURSION_LIMIT;
+            jit->activation_words=words*jit->activation_depth;
+        }
     }
     jit->records_locked=true;
     return jit->code_failed ? "invalid native relocation or value map" : NULL;
@@ -1683,7 +2539,12 @@ static bool neo_format_constructed_value(int32_t *record,int32_t kind) {
         used+=(size_t)written;
     }
 
-    if (!binary) { token[used++]=']'; }
+    if (!binary) {
+        /* snprintf leaves a terminator, but a vector still needs its closing
+           bracket as well. Do not consume the final byte and write past it. */
+        if (used+1u>=NEO_VALUE_CAPACITY) { return false; }
+        token[used++]=']';
+    }
     token[used]=0;
     return true;
 }
@@ -1710,35 +2571,78 @@ static bool neo_valid_text_record(const neo_jit *jit, const int32_t *record, cha
          neo_sequence_literal(&literal,&bytes,kind=='#')) && !*literal &&
         (int32_t)bytes==record[1];
 }
-static void neo_commit_values(neo_jit *jit, const int32_t *pending) {
+typedef struct {
+    char *values[NEO_CELLS];
+    size_t lengths[NEO_CELLS],bytes;
+} neo_value_plan;
+
+static const char *neo_pending_value(const neo_jit *jit,size_t slot,const int32_t *record,
+                                     char formatted[NEO_VALUE_CAPACITY]) {
+    const char *kind=neo_live_text(jit,slot);
+    if (kind[0]=='~' && kind[1]=='[') {
+        neo_format_f64_vector(record,formatted);
+        return formatted;
+    }
+    if (kind[0]=='~') {
+        double number;
+        memcpy(&number,record+2,sizeof(number));
+        snprintf(formatted,NEO_VALUE_CAPACITY,"~%.17g",number);
+        return formatted;
+    }
+    return (const char *)record+NEO_TEXT_TOKEN_OFFSET;
+}
+
+/* Compute the entire final charge before allocating, so a growing slot can
+   share a transaction with a shrinking one regardless of source order. Nothing
+   is published until every replacement has been allocated successfully. */
+static const char *neo_plan_values(neo_jit *jit,const int32_t *pending,neo_value_plan *plan) {
+    plan->bytes=jit->live_value_bytes;
     for (size_t slot=1; slot<=jit->count; ++slot) {
-        if (!jit->text_slots[slot][0]) { continue; }
+        if (!neo_live_text(jit,slot)[0]) { continue; }
         const int32_t *record=pending+neo_text_record(jit,slot)/4u;
         if (!record[0]) { continue; }
-        if (jit->text_slots[slot][0]=='~' && jit->text_slots[slot][1]=='[') {
-            neo_format_f64_vector(record,jit->text_slots[slot]);
-        } else if (jit->text_slots[slot][0]=='~') {
-            double number;
-            memcpy(&number,record+2,sizeof(number));
-            snprintf(jit->text_slots[slot],sizeof(jit->text_slots[slot]),"~%.17g",number);
-        } else {
-            strcpy(jit->text_slots[slot],(const char *)record+NEO_TEXT_TOKEN_OFFSET);
-        }
+        char formatted[NEO_VALUE_CAPACITY];
+        const char *value=neo_pending_value(jit,slot,record,formatted);
+        plan->lengths[slot]=strlen(value)+1u;
+        plan->bytes-=strlen(jit->text_slots[slot])+1u;
+        plan->bytes+=plan->lengths[slot];
     }
+    if (plan->bytes>jit->live_value_limit) { return "live value memory limit exceeded"; }
+
+    for (size_t slot=1; slot<=jit->count; ++slot) {
+        if (!plan->lengths[slot]) { continue; }
+        char formatted[NEO_VALUE_CAPACITY];
+        const int32_t *record=pending+neo_text_record(jit,slot)/4u;
+        const char *value=neo_pending_value(jit,slot,record,formatted);
+        plan->values[slot]=neo_jit_malloc(jit,plan->lengths[slot]);
+        if (!plan->values[slot]) { return neo_memory_failure(jit); }
+        memcpy(plan->values[slot],value,plan->lengths[slot]);
+    }
+    return NULL;
+}
+
+static void neo_commit_values(neo_jit *jit,const int32_t *pending,neo_value_plan *plan) {
+    for (size_t slot=1; slot<=jit->count; ++slot) {
+        if (!plan->values[slot]) { continue; }
+        neo_jit_free(jit->text_slots[slot]);
+        jit->text_slots[slot]=plan->values[slot];
+        plan->values[slot]=NULL;
+    }
+    jit->live_value_bytes=plan->bytes;
     memcpy(jit->slots,pending,sizeof(jit->slots));
     jit->slots[0]=0;
 }
 static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
                                const neo_code_platform *platform, int32_t *result,
                                size_t parameters, const int32_t *arguments, size_t count,
-                               const neo_trace_request *trace, int32_t *pending) {
+                               const neo_trace_request *trace, int32_t *pending,neo_value_plan *value_plan) {
     (void)body; (void)receiver; (void)parameters;
     const char *failure=NULL;
     memcpy(pending,jit->slots,sizeof(jit->slots));
     for (size_t slot=1; slot<=jit->count; ++slot) {
-        if (!jit->text_slots[slot][0]) { continue; }
+        if (!neo_live_text(jit,slot)[0]) { continue; }
         int32_t *record=pending+neo_text_record(jit,slot)/4u;
-        const char *literal=jit->text_slots[slot];
+        const char *literal=neo_live_text(jit,slot);
         const char *decoded=literal+1;
         size_t length;
         bool binary=*literal=='#';
@@ -1764,7 +2668,7 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
             for (size_t i=0; i<length; ++i) { bytes[i]=neo_sequence_byte(&decoded,binary); }
         }
         record[1]=(int32_t)length;
-        strcpy((char *)record+NEO_TEXT_TOKEN_OFFSET,jit->text_slots[slot]);
+        strcpy((char *)record+NEO_TEXT_TOKEN_OFFSET,neo_live_text(jit,slot));
     }
     pending[0]=jit->document && (jit->document_rights & NEO_DOCUMENT_READ) ? *jit->document : 0;
     for (size_t i=0; i<jit->argument_count; ++i) {
@@ -1777,10 +2681,16 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
         strcpy((char *)record+NEO_TEXT_TOKEN_OFFSET,literal);
     }
     pending[NEO_WRITE_MARK]=0;
+    /* Descriptors are host-generated, never image pointers or writable slots.
+       Native prologues check depth before indexing the budgeted activation tail. */
+    pending[NEO_RECURSION_CONTROL+1]=(int32_t)((NEO_TEXT_BASE+jit->persistent_records*NEO_TEXT_WORDS)*4u);
+    pending[NEO_RECURSION_CONTROL+2]=(int32_t)((jit->record_count-jit->persistent_records)*NEO_TEXT_WORDS*4u);
+    pending[NEO_RECURSION_CONTROL+3]=(int32_t)((NEO_TEXT_BASE+jit->record_count*NEO_TEXT_WORDS)*4u);
+    pending[NEO_RECURSION_CONTROL+4]=(int32_t)jit->activation_depth;
     if (count) { memcpy(pending+NEO_ARGUMENT,arguments,count*sizeof(*arguments)); }
     int64_t value;
     if (jit->code_failed) { return "invalid value record map"; }
-    failure=platform->execute(jit->code,jit->length,pending,NEO_TEXT_BASE+jit->record_count*NEO_TEXT_WORDS,&value);
+    failure=platform->execute(jit->code,jit->length,pending,neo_frame_words(jit),&value);
     if (failure) { return failure; }
     if (value==INT64_MIN+1) { return "nested handler did not return text"; }
     if (value==INT64_MIN+2) { return "nested handler did not return bytes"; }
@@ -1796,6 +2706,9 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
     if (value==INT64_MIN+12) { return "sequence value capacity exceeded"; }
     if (value==INT64_MIN+13) { return "sequence index out of bounds"; }
     if (value==INT64_MIN+14) { return "byte value out of bounds"; }
+    if (value==INT64_MIN+15) { return "contract predicate failed"; }
+    if (value==INT64_MIN+16) { return "non-finite binary64 result"; }
+    if (value==INT64_MIN+17) { return "recursion depth limit exceeded"; }
     bool overflow=value==INT64_MIN;
     /* Do not publish writes, I/O or callbacks until every constructed value
        has a bounded, canonical external representation. A failed conversion
@@ -1810,7 +2723,7 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
     /* Slot writes use marker 1 for every rich kind. Their declared live kind
        supplies the serialization shape; it never comes from worker pointers. */
     for (size_t slot=1; slot<=jit->count; ++slot) {
-        char kind=jit->text_slots[slot][0];
+        char kind=neo_live_text(jit,slot)[0];
         if (kind!='#' && kind!='[') { continue; }
 
         int32_t *record=pending+neo_text_record(jit,slot)/4u;
@@ -1850,10 +2763,10 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
             return jit->receive_kind=='#' ? "handler did not return bytes" : "handler did not return text";
         }
         for (size_t slot=1; slot<=jit->count; ++slot) {
-            if (!jit->text_slots[slot][0]) { continue; }
+            if (!neo_live_text(jit,slot)[0]) { continue; }
             const int32_t *record=pending+neo_text_record(jit,slot)/4u;
             if (!record[0]) { continue; }
-            if (jit->text_slots[slot][0]=='@' && record[0]) {
+            if (neo_live_text(jit,slot)[0]=='@' && record[0]) {
                 const char *reference=(const char *)record+NEO_TEXT_TOKEN_OFFSET;
                 size_t owner=0;
                 for (size_t object=jit->objects; object; object=jit->cells[object].next) {
@@ -1868,11 +2781,15 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
                 }
             }
             if (!neo_valid_text_record(jit,record,
-                jit->text_slots[slot][0]=='~' && jit->text_slots[slot][1]=='[' ?
-                'd' : jit->text_slots[slot][0],1)) {
+                neo_live_text(jit,slot)[0]=='~' && neo_live_text(jit,slot)[1]=='[' ?
+                'd' : neo_live_text(jit,slot)[0],1)) {
                 return "invalid native sequence write";
             }
         }
+    }
+    if (!overflow) {
+        failure=neo_plan_values(jit,pending,value_plan);
+        if (failure) { return failure; }
     }
     neo_jit *replacement=NULL;
     int32_t request=pending[NEO_LIFECYCLE];
@@ -1887,19 +2804,19 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
         if (target_id<1 || (size_t)target_id>jit->count) { return "invalid lifecycle target"; }
         const char *target_name=neo_object_name(jit,(size_t)target_id);
         if (neo_object(jit,target_name)!=(size_t)target_id) { return "invalid lifecycle target"; }
-        replacement=neo_platform_malloc(sizeof(*replacement));
-        if (!replacement) { return "out of memory"; }
-        *replacement=*jit;
-        neo_commit_values(replacement,pending);
+        replacement=neo_session_duplicate(jit);
+        if (!replacement) { return neo_memory_failure(jit); }
+
+        neo_commit_values(replacement,pending,value_plan);
         failure=clone ? neo_session_clone(&replacement,jit->revision,target_name,jit->cells[name].atom) :
             neo_session_delete(&replacement,jit->revision,target_name);
-        if (failure) { neo_platform_free(replacement); return failure; }
+        if (failure) { neo_session_release(replacement); return failure; }
     }
     int32_t deferred_count=pending[NEO_DEFERRED_BASE];
-    if (deferred_count<0 || deferred_count>NEO_DEFERRED_LIMIT) { neo_platform_free(replacement); return "invalid scheduled batch"; }
+    if (deferred_count<0 || deferred_count>NEO_DEFERRED_LIMIT) { neo_session_release(replacement); return "invalid scheduled batch"; }
     bool durable_write=!overflow && jit->document && jit->document_sink && pending[NEO_WRITE_MARK];
     if (durable_write && (deferred_count || replacement)) {
-        neo_platform_free(replacement);
+        neo_session_release(replacement);
         return "durable writes and other external effects require separate sends";
     }
     if (durable_write) {
@@ -1908,14 +2825,14 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
     }
     if (trace) {
         int32_t count_events=pending[NEO_TRACE_COUNT];
-        if (count_events<0 || count_events>NEO_TRACE_LIMIT) { neo_platform_free(replacement); return "invalid native trace"; }
+        if (count_events<0 || count_events>NEO_TRACE_LIMIT) { neo_session_release(replacement); return "invalid native trace"; }
         for (int32_t i=0; i<count_events; ++i) {
             int32_t site=pending[NEO_TRACE_BASE+2u*(size_t)i];
-            if (site<1 || (size_t)site>jit->trace_count) { neo_platform_free(replacement); return "invalid native trace"; }
+            if (site<1 || (size_t)site>jit->trace_count) { neo_session_release(replacement); return "invalid native trace"; }
         }
     }
     if (!overflow && deferred_count) {
-        if (replacement) { neo_platform_free(replacement); return "scheduling and lifecycle changes require separate sends"; }
+        if (replacement) { neo_session_release(replacement); return "scheduling and lifecycle changes require separate sends"; }
         neo_deferred requests[NEO_DEFERRED_LIMIT];
         neo_buffer_command buffer[NEO_DEFERRED_LIMIT];
         neo_io_message io[NEO_DEFERRED_LIMIT];
@@ -1953,13 +2870,13 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
                 }
                 if (store_delete) { message->length=0; }
                 else if (!write) {
-                    if (record[4]<0 || record[4]>31) { return "I/O read exceeds current byte-value limit"; }
+                    if (record[4]<0 || record[4]>NEO_IO_BYTES) { return "I/O read exceeds current byte-value limit"; }
                     message->length=(size_t)record[4];
                 } else {
                     const int32_t *payload=pending+neo_text_record(jit,NEO_IO_TEXT+(size_t)i)/4u;
                     const char *literal=(const char *)payload+NEO_TEXT_TOKEN_OFFSET, *end=literal;
                     bool binary=record[4]=='#'; size_t length=0;
-                    if ((record[4]!='"' && !binary) || !memchr(literal,0,64) ||
+                    if ((record[4]!='"' && !binary) || !memchr(literal,0,NEO_VALUE_CAPACITY) ||
                         !neo_sequence_literal(&end,&length,binary) || *end || length>sizeof(message->bytes) ||
                         payload[1]!=(int32_t)length) { return "invalid staged I/O payload"; }
                     message->length=length; const char *decoded=literal+1;
@@ -1996,11 +2913,11 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
     if (trace) {
         trace->sink(&trace->root,trace->context);
         int32_t count_events=pending[NEO_TRACE_COUNT];
-        if (count_events<0 || count_events>NEO_TRACE_LIMIT) { neo_platform_free(replacement); return "invalid native trace"; }
+        if (count_events<0 || count_events>NEO_TRACE_LIMIT) { neo_session_release(replacement); return "invalid native trace"; }
         for (int32_t i=0; i<count_events; ++i) {
             size_t offset=NEO_TRACE_BASE+2u*(size_t)i;
             int32_t site=pending[offset];
-            if (site<1 || (size_t)site>jit->trace_count) { neo_platform_free(replacement); return "invalid native trace"; }
+            if (site<1 || (size_t)site>jit->trace_count) { neo_session_release(replacement); return "invalid native trace"; }
         }
         for (int32_t i=0; i<count_events; ++i) {
             size_t offset=NEO_TRACE_BASE+2u*(size_t)i;
@@ -2015,7 +2932,7 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
         }
     }
     if (overflow) { return "integer overflow"; }
-    neo_commit_values(jit,pending);
+    if (!replacement) { neo_commit_values(jit,pending,value_plan); }
     if (jit->document && (jit->document_rights & NEO_DOCUMENT_WRITE) && pending[NEO_WRITE_MARK]) {
         *jit->document=pending[0];
     }
@@ -2034,32 +2951,75 @@ static const char *neo_execute_frame(neo_jit *jit, size_t body, size_t receiver,
         replacement->text_result=jit->text_result;
         replacement->text_argument=jit->text_argument;
         replacement->receive_kind=jit->receive_kind;
-        *jit=*replacement;
-        neo_platform_free(replacement);
+        neo_session_adopt(jit,replacement);
     }
     *result=(int32_t)value;
     return NULL;
 }
 
-static const char *neo_execute(neo_jit *jit, size_t body, size_t receiver,
+static const char *neo_execute_body(neo_jit *jit, size_t body, size_t receiver,
                                const neo_code_platform *platform, int32_t *result,
                                size_t parameters, const int32_t *arguments, size_t count,
                                const neo_trace_request *trace) {
-    jit->tracing=trace!=NULL;
-    const char *failure=neo_prepare(jit,body,receiver,jit->document_rights,parameters,count);
+    /* Current slot writes preserve declared kinds. If kind-changing writes are
+       added, their type dependencies must invalidate this prepared body too.
+       Temporary literal arguments are deliberately never reused. */
+    neo_compile_key key={jit->revision,body,receiver,parameters,count,jit->document_rights,
+                         jit->receive_kind,trace!=NULL};
+    bool reusable=!jit->text_argument && !jit->checking;
+    bool hit=reusable && ((jit->prepared_valid && !jit->code_failed &&
+        neo_compile_key_equal(&jit->prepared_key,&key)) || neo_prepared_restore(jit,&key));
+
+    const char *failure=NULL;
+    if (hit) {
+        if (jit->cache_hits<UINT64_MAX) { ++jit->cache_hits; }
+    } else {
+        jit->tracing=trace!=NULL;
+        failure=neo_prepare(jit,body,receiver,jit->document_rights,parameters,count);
+        if (!failure && !jit->text_argument && !jit->checking) {
+            jit->prepared_key=key;
+            jit->prepared_valid=true;
+            neo_prepared_remember(jit,&key);
+        }
+    }
     jit->tracing=false;
     if (failure) { return failure; }
-    size_t words=NEO_TEXT_BASE+jit->record_count*NEO_TEXT_WORDS;
-    int32_t *pending=neo_platform_calloc(words,sizeof(*pending));
-    if (!pending) { return "out of memory"; }
-    failure=neo_execute_frame(jit,body,receiver,platform,result,parameters,arguments,count,trace,pending);
-    neo_platform_free(pending);
+    size_t words=neo_frame_words(jit);
+    int32_t *pending=neo_jit_calloc(jit,words,sizeof(*pending));
+    neo_value_plan *values=pending ? neo_jit_calloc(jit,1,sizeof(*values)) : NULL;
+    if (!pending || !values) {
+        neo_jit_free(pending);
+        neo_jit_free(values);
+        return neo_memory_failure(jit);
+    }
+    failure=neo_execute_frame(jit,body,receiver,platform,result,parameters,arguments,count,trace,pending,values);
+    /* Every early failure comes back here, including denied external effects
+       and partially allocated plans. Committed pointers have been consumed. */
+    for (size_t slot=0; slot<NEO_CELLS; ++slot) { neo_jit_free(values->values[slot]); }
+    neo_jit_free(values);
+    neo_jit_free(pending);
+    return failure;
+}
+
+/* Pin the live graph and policy for the whole send, including preparation and
+   effect callbacks. Internal detached candidates are independently inactive.
+   This enforces serialized activations; it is not a cross-thread mutex. */
+static const char *neo_execute(neo_jit *jit,size_t body,size_t receiver,
+                               const neo_code_platform *platform,int32_t *result,
+                               size_t parameters,const int32_t *arguments,size_t count,
+                               const neo_trace_request *trace) {
+    if (jit->executing) { return "session is executing"; }
+    jit->executing=true;
+    const char *failure=neo_execute_body(jit,body,receiver,platform,result,parameters,arguments,count,trace);
+    jit->executing=false;
     return failure;
 }
 
 static const char *neo_load_graph(neo_jit *jit, const char *source, size_t *root_id, size_t *body) {
     jit->cursor=source;
+    jit->parse_failure=NULL;
     size_t root=neo_parse(jit,0);
+    if (jit->parse_failure) { return jit->parse_failure; }
     neo_skip(jit);
     size_t tag=jit->cells[root].child, version=jit->cells[tag].next;
     size_t entry=jit->cells[version].next, kind=jit->cells[entry].child;
@@ -2085,7 +3045,8 @@ static const char *neo_load_graph(neo_jit *jit, const char *source, size_t *root
                     !neo_same_package(jit,id,neo_object(jit,literal+1)))) {
                     return "unresolved reference slot initializer";
                 }
-                strcpy(jit->text_slots[slot],literal);
+                const char *failure=neo_store_owned_value(jit,slot,literal);
+                if (failure) { return failure; }
                 continue;
             }
             const char *failure=neo_integer(jit->cells[value].atom,&jit->slots[slot]);
@@ -2120,8 +3081,8 @@ static bool neo_serialize_cell(const neo_jit *jit, size_t id, char *text, size_t
             text[(*length)++]=' ';
         }
         if (child==slot_value) {
-            int written=jit->text_slots[id][0] ?
-                snprintf(text+*length,capacity-*length,"%s",jit->text_slots[id]) :
+            int written=neo_live_text(jit,id)[0] ?
+                snprintf(text+*length,capacity-*length,"%s",neo_live_text(jit,id)) :
                 snprintf(text+*length,capacity-*length,"%" PRId32,jit->slots[id]);
             if (written<0 || (size_t)written>=capacity-*length) { return false; }
             *length+=(size_t)written;
@@ -2142,19 +3103,19 @@ static bool neo_same_graph(const neo_jit *first, const neo_jit *second) {
 }
 
 const char *neo_run(const char *source, const neo_code_platform *platform, int32_t *result) {
-    neo_jit *jit=neo_platform_calloc(1,sizeof(*jit));
+    neo_jit *jit=neo_session_create(NULL);
     if (!jit) { return "out of memory"; }
     size_t root,body;
     const char *failure=neo_load_graph(jit,source,&root,&body);
     if (!failure) { failure=neo_execute(jit,body,jit->receiver,platform,result,0,NULL,0,NULL); }
-    neo_platform_free(jit);
+    neo_session_release(jit);
     return failure;
 }
 
 const char *neo_roundtrip(const char *source, const neo_code_platform *platform, int32_t *result) {
-    neo_jit *before=neo_platform_calloc(1,sizeof(*before));
-    neo_jit *after=neo_platform_calloc(1,sizeof(*after));
-    char *serialized=neo_platform_malloc(NEO_BYTES);
+    neo_jit *before=neo_session_create(NULL);
+    neo_jit *after=before ? neo_session_create(before->memory) : NULL;
+    char *serialized=after ? neo_jit_malloc(before,NEO_BYTES) : NULL;
     const char *failure="out of memory";
     if (before && after && serialized) {
         size_t root,body,length=0;
@@ -2169,42 +3130,93 @@ const char *neo_roundtrip(const char *source, const neo_code_platform *platform,
         if (!failure && !neo_same_graph(before,after)) { failure="Warp round trip changed the graph"; }
         if (!failure) { failure=neo_execute(after,body,after->receiver,platform,result,0,NULL,0,NULL); }
     }
-    neo_platform_free(serialized);
-    neo_platform_free(after);
-    neo_platform_free(before);
+    neo_jit_free(serialized);
+    neo_session_release(after);
+    neo_session_release(before);
     return failure;
 }
 
-const char *neo_session_open(const char *source, neo_session **session) {
-    neo_jit *jit=neo_platform_calloc(1,sizeof(*jit));
-    if (!jit) { return "out of memory"; }
+static const char *neo_session_open_limited(const char *source,neo_session **session,size_t limit,size_t source_limit,
+                                           neo_memory_budget *memory) {
+    neo_jit *jit=neo_session_create(memory);
+    if (!jit) { return memory && memory->failure ? memory->failure : "out of memory"; }
+    jit->live_value_limit=limit;
+    jit->source_atom_limit=source_limit;
     const char *failure=neo_load_graph(jit,source,&jit->root,&jit->entry);
         if (!failure) {
         jit->checking=true;
         failure=neo_prepare(jit,jit->entry,jit->receiver,NEO_DOCUMENT_READ|NEO_DOCUMENT_WRITE,0,0);
         jit->checking=false;
     }
-    if (failure) { neo_platform_free(jit); return failure; }
+    if (failure) { neo_session_release(jit); return failure; }
     jit->revision=1;
     *session=jit;
     return NULL;
 }
-void neo_session_compilation_info(const neo_session *session,neo_compilation_info *info) {
-    *info=(neo_compilation_info){session->count,session->record_count,
-        NEO_TEXT_BASE+session->record_count*NEO_TEXT_WORDS,session->length};
+const char *neo_session_open(const char *source,neo_session **session) {
+    return neo_session_open_limited(source,session,NEO_CELLS*NEO_VALUE_CAPACITY,NEO_CELLS*NEO_VALUE_CAPACITY,NULL);
 }
 
-void neo_session_close(neo_session *session) {
-    neo_platform_free(session);
+const char *neo_session_source_limit(neo_session *session,size_t bytes) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
+    if (bytes>NEO_CELLS*NEO_VALUE_CAPACITY) { return "source atom limit exceeds VM capacity"; }
+    if (bytes<session->source_atom_bytes) { return "source atom limit below current usage"; }
+    session->source_atom_limit=bytes;
+    return NULL;
 }
-void neo_session_schedule(neo_session *session, neo_deferred_sink *sink, void *context) {
+
+const char *neo_session_value_limit(neo_session *session,size_t bytes) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
+    if (bytes>NEO_CELLS*NEO_VALUE_CAPACITY) { return "live value limit exceeds VM capacity"; }
+    if (bytes<session->live_value_bytes) { return "live value limit below current usage"; }
+    session->live_value_limit=bytes;
+    return NULL;
+}
+
+void neo_session_compilation_info(const neo_session *session,neo_compilation_info *info) {
+    *info=(neo_compilation_info){session->count,session->record_count,
+        neo_frame_words(session),session->length,
+        session->live_value_bytes,session->live_value_limit,
+        session->source_atom_bytes,session->source_atom_limit,
+        session->compile_attempts,session->cache_hits,
+        session->memory->used,session->memory->peak,session->memory->limit,
+        session->activation_words,session->activation_words ? session->activation_depth : 0};
+}
+
+const char *neo_session_memory_limit(neo_session *session,size_t bytes) {
+    if (session->executing) { return "session is executing"; }
+    /* Unlike a graph policy edit, this is shared host accounting. Validate
+       before evicting templates so a rejected request leaves usage intact. */
+    if (bytes>NEO_MEMORY_MAX) { return "runtime memory limit exceeds VM capacity"; }
+    if (bytes<session->memory->used) { return "runtime memory limit below current usage"; }
+    neo_prepared_clear(session);
+    session->memory->limit=bytes;
+    return NULL;
+}
+
+const char *neo_session_close(neo_session *session) {
+    if (session && session->executing) { return "session is executing"; }
+    neo_session_release(session);
+    return NULL;
+}
+const char *neo_session_schedule(neo_session *session, neo_deferred_sink *sink, void *context) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
     session->schedule=sink;
     session->schedule_context=context;
+    return NULL;
 }
-void neo_session_io(neo_session *session, neo_io_sink *sink, void *context) {
+const char *neo_session_io(neo_session *session, neo_io_sink *sink, void *context) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
     session->io=sink; session->io_context=context;
+    return NULL;
 }
 const char *neo_session_arguments(neo_session *session, const char *package, const char *const *arguments, size_t count) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
     if (!package || !*package || strlen(package)>=64 || count>NEO_PROGRAM_ARGUMENTS || (count && !arguments)) {
         return "invalid program argument grant";
     }
@@ -2219,6 +3231,8 @@ const char *neo_session_arguments(neo_session *session, const char *package, con
     return NULL;
 }
 const char *neo_session_grant_buffer(neo_session *session, const char *package, neo_buffer_sink *sink, void *context) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
     if (!package || !*package || strlen(package)>=sizeof(session->buffer_package)) { return "invalid buffer package"; }
     strcpy(session->buffer_package,package);
     session->buffer=sink; session->buffer_context=context; return NULL;
@@ -2236,7 +3250,7 @@ static const char *neo_program_word(const neo_session *session, size_t object, c
         if (!fallback) { return "program has no entry-selector metadata"; }
         strcpy(output,fallback); return NULL;
     }
-    const char *literal=session->text_slots[slot];
+    const char *literal=neo_live_text(session,slot);
     size_t length=strlen(literal);
     if (length<3 || literal[0]!='"' || literal[length-1]!='"') { return "program metadata must be a text name"; }
     if (length-2>=64) { return "program metadata name exceeds limit"; }
@@ -2334,6 +3348,8 @@ const char *neo_session_package_image(const neo_session *session, const char *ob
 
 const char *neo_session_authorize_import(neo_session *session, const char *object,
                                           const char *alias, bool allow) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
     size_t receiver=neo_object(session,object);
     size_t member=neo_member(session,receiver,"import",alias);
     neo_import_grant binding;
@@ -2358,6 +3374,7 @@ const char *neo_session_authorize_import(neo_session *session, const char *objec
 
 const char *neo_session_grant_package_document(neo_session *session, const char *package,
                                                int32_t *document, unsigned rights) {
+    if (session->executing) { return "session is executing"; }
     if (!*package || strlen(package)>=sizeof(session->document_package)) {
         return "invalid package name";
     }
@@ -2365,16 +3382,22 @@ const char *neo_session_grant_package_document(neo_session *session, const char 
     strcpy(session->document_package,package);
     return NULL;
 }
-void neo_session_grant_document(neo_session *session, int32_t *document, unsigned rights) {
+const char *neo_session_grant_document(neo_session *session, int32_t *document, unsigned rights) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
     session->document_sink=NULL;
     session->document_context=NULL;
     strcpy(session->document_package,"root");
     session->document=document;
     session->document_rights=document ? rights & (NEO_DOCUMENT_READ|NEO_DOCUMENT_WRITE) : 0;
+    return NULL;
 }
-void neo_session_document_sink(neo_session *session, neo_document_sink *sink, void *context) {
+const char *neo_session_document_sink(neo_session *session, neo_document_sink *sink, void *context) {
+    if (session->executing) { return "session is executing"; }
+    neo_prepared_clear(session);
     session->document_sink=sink;
     session->document_context=context;
+    return NULL;
 }
 uint64_t neo_session_revision(const neo_session *session) {
     return session->revision;
@@ -2383,6 +3406,7 @@ uint64_t neo_session_revision(const neo_session *session) {
 static const char *neo_send(neo_session *session, const char *object, const char *selector,
                             const int32_t *arguments, size_t count, const neo_code_platform *platform,
                             int32_t *result, neo_trace_sink *sink, void *context) {
+    if (session->executing) { return "session is executing"; }
     size_t receiver=neo_object(session,object);
     size_t owner;
     size_t handler=neo_behavior(session,receiver,"handler",selector,&owner);
@@ -2393,6 +3417,15 @@ static const char *neo_send(neo_session *session, const char *object, const char
     size_t body=neo_signature(session,first,&expected);
     if (count!=expected) { return "wrong argument count"; }
     if (count && !arguments) { return "missing argument values"; }
+    char contract_result;
+    size_t contract=neo_contract_inputs(session,owner,handler,&contract_result);
+    char requested=session->receive_kind ? session->receive_kind : 'i';
+    if (contract_result!='*' && contract_result!=requested) { return "contract result kind mismatch"; }
+    for (size_t i=0;i<count && contract;++i) {
+        char actual=i==0 && session->text_argument ? session->cells[session->text_argument].atom[0] : 'i';
+        if (!neo_contract_accepts(session,contract,actual)) { return "contract argument kind mismatch"; }
+        contract=session->cells[contract].next;
+    }
     neo_trace_request trace={sink,context,
         {NEO_TRACE_SEND,NULL,neo_object_name(session,receiver),selector,
          neo_object_name(session,owner),0,false}};
@@ -2422,10 +3455,11 @@ const char *neo_session_trace(neo_session *session, const char *object, const ch
 }
 const char *neo_session_reload(neo_session **session, uint64_t expected, const char *source) {
     neo_jit *current=*session;
+    if (current->executing) { return "session is executing"; }
     if (current->revision!=expected) { return "stale graph revision"; }
     if (expected==UINT64_MAX) { return "graph revision limit exceeded"; }
     neo_jit *next;
-    const char *failure=neo_session_open(source,&next);
+    const char *failure=neo_session_open_limited(source,&next,current->live_value_limit,current->source_atom_limit,current->memory);
     if (failure) { return failure; }
     for (size_t object=next->objects; object; object=next->cells[object].next) {
         size_t name=next->cells[next->cells[object].child].next;
@@ -2438,17 +3472,18 @@ const char *neo_session_reload(neo_session **session, uint64_t expected, const c
             size_t previous=neo_member(current,old,"slot",next->cells[label].atom);
             if (previous && !neo_slot_literal(current,previous) && !neo_slot_literal(next,item)) {
                 next->slots[item]=current->slots[previous];
-            } else if (previous && next->text_slots[item][0] &&
-                       current->text_slots[previous][0]==next->text_slots[item][0] &&
-                       (next->text_slots[item][0]!='~' ||
-                        (current->text_slots[previous][1]=='[')==(next->text_slots[item][1]=='['))) {
-                const char *value=current->text_slots[previous];
+            } else if (previous && neo_live_text(next,item)[0] &&
+                       neo_live_text(current,previous)[0]==neo_live_text(next,item)[0] &&
+                       (neo_live_text(next,item)[0]!='~' ||
+                        (neo_live_text(current,previous)[1]=='[')==(neo_live_text(next,item)[1]=='['))) {
+                const char *value=neo_live_text(current,previous);
                 if (*value!='@' || neo_object(next,value+1)) {
                     if (*value=='@' && !neo_same_package(next,object,neo_object(next,value+1))) {
                         neo_session_close(next);
                         return "live reference would cross package boundary";
                     }
-                    strcpy(next->text_slots[item],value);
+                    failure=neo_store_owned_value(next,item,value);
+                    if (failure) { neo_session_close(next); return failure; }
                 }
             }
         }
@@ -2477,6 +3512,7 @@ const char *neo_session_reload(neo_session **session, uint64_t expected, const c
 const char *neo_session_clone(neo_session **session, uint64_t revision,
                                const char *prototype, const char *name) {
     neo_jit *current=*session;
+    if (current->executing) { return "session is executing"; }
     if (revision!=current->revision) { return "stale graph revision"; }
     if (!*name || strlen(name)>62 || strchr("\"#[@~",*name)) { return "invalid clone name"; }
     for (const unsigned char *p=(const unsigned char *)name; *p; ++p) {
@@ -2485,8 +3521,8 @@ const char *neo_session_clone(neo_session **session, uint64_t revision,
     size_t source=neo_object(current,prototype);
     if (!source) { return "unknown prototype"; }
     if (neo_object(current,name)) { return "object name already exists"; }
-    char *warp=neo_platform_malloc(NEO_BYTES+1u);
-    if (!warp) { return "out of memory"; }
+    char *warp=neo_jit_malloc(current,NEO_BYTES+1u);
+    if (!warp) { return neo_memory_failure(current); }
     size_t length=0;
     const char *failure="cloned image exceeds limit";
     if (neo_serialize_cell(current,current->root,warp,NEO_BYTES+1u,&length,-1)) {
@@ -2514,7 +3550,7 @@ const char *neo_session_clone(neo_session **session, uint64_t revision,
             }
         }
     }
-    neo_platform_free(warp);
+    neo_jit_free(warp);
     return failure;
 }
 
@@ -2523,8 +3559,8 @@ static bool neo_mentions_reference(const neo_jit *jit, size_t id, const char *na
     if (!cell->child) {
         return cell->atom[0]=='@' && !strcmp(cell->atom+1,name);
     }
-    if (neo_is(jit,cell->child,"slot") && jit->text_slots[id][0]=='@') {
-        return !strcmp(jit->text_slots[id]+1,name);
+    if (neo_is(jit,cell->child,"slot") && neo_live_text(jit,id)[0]=='@') {
+        return !strcmp(neo_live_text(jit,id)+1,name);
     }
     for (size_t child=cell->child; child; child=jit->cells[child].next) {
         if (neo_mentions_reference(jit,child,name)) { return true; }
@@ -2534,6 +3570,7 @@ static bool neo_mentions_reference(const neo_jit *jit, size_t id, const char *na
 
 const char *neo_session_delete(neo_session **session, uint64_t revision, const char *name) {
     neo_jit *current=*session;
+    if (current->executing) { return "session is executing"; }
     if (revision!=current->revision) { return "stale graph revision"; }
     size_t object=neo_object(current,name);
     if (!object) { return "unknown deletion object"; }
@@ -2543,11 +3580,11 @@ const char *neo_session_delete(neo_session **session, uint64_t revision, const c
             return "object is still referenced";
         }
     }
-    neo_jit *candidate=neo_platform_malloc(sizeof(*candidate));
-    char *warp=neo_platform_malloc(NEO_BYTES+1u);
-    const char *failure="out of memory";
+    neo_jit *candidate=neo_session_duplicate(current);
+    char *warp=candidate ? neo_jit_malloc(current,NEO_BYTES+1u) : NULL;
+    const char *failure=neo_memory_failure(current);
     if (candidate && warp) {
-        *candidate=*current;
+
         size_t previous=current->cells[current->cells[current->root].child].next;
         previous=current->cells[previous].next; /* Entry precedes the first object. */
         while (candidate->cells[previous].next!=object) {
@@ -2562,8 +3599,8 @@ const char *neo_session_delete(neo_session **session, uint64_t revision, const c
             failure=neo_session_reload(session,revision,warp);
         }
     }
-    neo_platform_free(candidate);
-    neo_platform_free(warp);
+    neo_session_release(candidate);
+    neo_jit_free(warp);
     return failure;
 }
 
@@ -2683,6 +3720,14 @@ static bool neo_project_steps(const neo_session *session, size_t step, neo_proje
 static bool neo_project_member(const neo_session *session, size_t member, neo_projection *output) {
     const neo_cell *cells=session->cells;
     size_t tag=cells[member].child, name=cells[tag].next, value=cells[name].next;
+    if (neo_is(session,tag,"contract")) {
+        if (!neo_project(output,"    contract %s %s(",cells[name].atom,cells[value].atom)) { return false; }
+        size_t first=cells[value].next,input=first;
+        for (; input && !neo_is(session,input,"->");input=cells[input].next) {
+            if (!neo_project(output,"%s%s",input==first ? "" : ", ",cells[input].atom)) { return false; }
+        }
+        return neo_project(output,") -> %s;\n",cells[cells[input].next].atom);
+    }
     if (neo_is(session,tag,"package") || neo_is(session,tag,"export")) {
         return neo_project(output,"    %s %s;\n",cells[tag].atom,cells[name].atom);
     }
@@ -2731,7 +3776,11 @@ static const char *neo_transition_expression(const neo_jit *jit, size_t id, cons
     if (neo_is(jit,op,"read-document") || neo_is(jit,op,"write-document")) {
         return "document I/O";
     }
-    if (!neo_is(jit,op,"call") && !neo_is(jit,op,"if") &&
+    /* A runtime guard is part of the transition's meaning. Keep it visible and
+       compile it normally during validation/evaluation; inspection never runs
+       the predicate and must not erase it when switching interpretations. */
+    if (!neo_is(jit,op,"call") && !neo_is(jit,op,"if") && !neo_is(jit,op,"require") &&
+        !neo_is(jit,op,"let") &&
         !neo_is(jit,op,"=") && !neo_is(jit,op,"<") && !neo_is(jit,op,">")) {
         return "operation outside the scalar state subset";
     }
@@ -2796,11 +3845,11 @@ static bool neo_project_knight(const neo_session *session, size_t receiver, size
     if (!neo_project(output,") -> { nextState, result }\n  result = ")) { return false; }
     failure=neo_transition_expression(session,shape.value,slot,output);
     if (!failure) {
-        neo_jit *check=neo_platform_malloc(sizeof(*check));
+        neo_jit *check=neo_session_duplicate(session);
         if (!check) { return false; }
-        *check=*session;
+
         failure=neo_prepare(check,shape.body,receiver,0,shape.first,shape.count);
-        neo_platform_free(check);
+        neo_session_release(check);
     }
     if (failure) {
         output->length=start;
@@ -2824,9 +3873,9 @@ const char *neo_session_evaluate_knight(const neo_session *session, uint64_t rev
     failure=neo_transition_expression(session,shape.value,neo_transition_slot(session,shape.slot),NULL);
     if (failure) { return failure; }
 
-    neo_jit *scratch=neo_platform_malloc(sizeof(*scratch));
-    if (!scratch) { return "out of memory"; }
-    *scratch=*session;
+    neo_jit *scratch=neo_session_duplicate(session);
+    if (!scratch) { return neo_memory_failure(session); }
+
     memset(scratch->slots,0,sizeof(scratch->slots));
     scratch->document=NULL;
     scratch->document_rights=0;
@@ -2834,7 +3883,7 @@ const char *neo_session_evaluate_knight(const neo_session *session, uint64_t rev
     failure=neo_execute(scratch,shape.body,receiver,platform,result,shape.first,
                         arguments,count,NULL);
     if (!failure) { *next=scratch->slots[shape.slot]; }
-    neo_platform_free(scratch);
+    neo_session_release(scratch);
     return failure;
 }
 static size_t neo_parse_candidate(neo_jit *scratch, const char *source) {
@@ -2849,6 +3898,7 @@ const char *neo_session_receive_sequence(neo_session *session, const char *objec
                                      const int32_t *arguments, size_t count,
                                      const neo_code_platform *platform,
                                      char kind, char result[NEO_TEXT_RESULT_CAPACITY]) {
+    if (session->executing) { return "session is executing"; }
     int32_t length;
     session->text_result=result;
     session->receive_kind=kind;
@@ -2867,24 +3917,30 @@ const char *neo_session_send_text(neo_session *session, const char *object, cons
 const char *neo_session_send_sequence_args(neo_session *session, const char *object, const char *selector,
     const char *literal, const int32_t *arguments, size_t argument_count,
     const neo_code_platform *platform, int32_t *result) {
+    if (session->executing) { return "session is executing"; }
     const char *end=literal;
     size_t bytes;
     if (argument_count>=NEO_MAX_ARGUMENTS || (argument_count && !arguments)) { return "too many or missing sequence message arguments"; }
     if (!neo_sequence_literal(&end,&bytes,*literal=='#') || *end) { return "expected one text or byte argument"; }
     size_t length=(size_t)(end-literal);
     size_t count=session->count;
-    if (length>=sizeof(session->cells[0].atom)) { return "quoted text argument exceeds atom limit"; }
+    if (length>=NEO_VALUE_CAPACITY) { return "quoted text argument exceeds atom limit"; }
     if (count+1>=NEO_CELLS) { return "graph cell limit exceeded"; }
 
     size_t id=++session->count;
-    session->cells[id]=(neo_cell){0};
-    memcpy(session->cells[id].atom,literal,length);
+    session->cells[id]=(neo_cell){.atom=neo_empty_atom};
+    if (!neo_cell_set_atom(session,&session->cells[id],literal,length)) {
+        session->count=count;
+        return session->parse_failure;
+    }
     session->text_argument=id;
     int32_t values[NEO_MAX_ARGUMENTS]={0};
     for (size_t i=0; i<argument_count; ++i) { values[i+1]=arguments[i]; }
     const char *failure=neo_send(session,object,selector,values,argument_count+1,platform,result,NULL,NULL);
     session->text_argument=0;
-    session->cells[id]=(neo_cell){0};
+    session->source_atom_bytes-=length+1u;
+    neo_jit_free(session->cells[id].atom);
+    session->cells[id]=(neo_cell){.atom=neo_empty_atom};
     session->count=count;
     return failure;
 }
@@ -2902,9 +3958,9 @@ const char *neo_session_probe_knight(const neo_session *session, uint64_t revisi
     size_t body=neo_signature(session,first,&expected);
     if (count!=expected || (count && !arguments)) { return "wrong argument count"; }
 
-    neo_jit *scratch=neo_platform_malloc(sizeof(*scratch));
-    if (!scratch) { return "out of memory"; }
-    *scratch=*session;
+    neo_jit *scratch=neo_session_duplicate(session);
+    if (!scratch) { return neo_memory_failure(session); }
+
     memset(scratch->slots,0,sizeof(scratch->slots));
     scratch->document=NULL;
     scratch->document_rights=0;
@@ -2916,19 +3972,20 @@ const char *neo_session_probe_knight(const neo_session *session, uint64_t revisi
     if (!failure) {
         failure=neo_execute(scratch,body,0,platform,result,first,arguments,count,NULL);
     }
-    neo_platform_free(scratch);
+    neo_session_release(scratch);
     return failure;
 }
-static size_t neo_replace_atoms(neo_jit *graph, size_t id, const char *from, const char *to) {
+static size_t neo_replace_atoms(neo_jit *graph, size_t id, const char *from, const char *to,bool *failed) {
     neo_cell *cell=&graph->cells[id];
     if (!cell->child) {
         if (strcmp(cell->atom,from)) { return 0; }
-        memcpy(cell->atom,to,strlen(to)+1);
+        if (!neo_cell_set_atom(graph,cell,to,strlen(to))) { *failed=true; return 0; }
         return 1;
     }
     size_t changes=0;
     for (size_t child=cell->child; child; child=graph->cells[child].next) {
-        changes+=neo_replace_atoms(graph,child,from,to);
+        changes+=neo_replace_atoms(graph,child,from,to,failed);
+        if (*failed) { break; }
     }
     return changes;
 }
@@ -2944,17 +4001,22 @@ const char *neo_session_transform_knight(const neo_session *session, uint64_t re
     size_t label=session->cells[session->cells[member].child].next, count;
     size_t body=neo_signature(session,session->cells[label].next,&count);
 
-    neo_jit *scratch=neo_platform_malloc(sizeof(*scratch));
-    if (!scratch) { return "out of memory"; }
-    *scratch=*session;
+    neo_jit *scratch=neo_session_duplicate(session);
+    if (!scratch) { return neo_memory_failure(session); }
+
     size_t old_atom=neo_parse_candidate(scratch,from);
     size_t new_atom=neo_parse_candidate(scratch,to);
+    bool allocation_failed=false;
     const char *failure=NULL;
-    if (!old_atom || !new_atom || scratch->cells[old_atom].child || scratch->cells[new_atom].child) {
+    if (scratch->parse_failure) {
+        failure=scratch->parse_failure;
+    } else if (!old_atom || !new_atom || scratch->cells[old_atom].child || scratch->cells[new_atom].child) {
         failure="transform expects two Warp atoms";
     } else if (!neo_replace_atoms(scratch,body,scratch->cells[old_atom].atom,
-                                   scratch->cells[new_atom].atom)) {
-        failure="no matching atom in Knight body";
+                                   scratch->cells[new_atom].atom,&allocation_failed)) {
+        failure=allocation_failed ? scratch->parse_failure : "no matching atom in Knight body";
+    } else if (allocation_failed) {
+        failure=scratch->parse_failure;
     } else {
         size_t length=0;
         if (!capacity || !neo_serialize_cell(scratch,body,output,capacity,&length,-1)) {
@@ -2963,13 +4025,14 @@ const char *neo_session_transform_knight(const neo_session *session, uint64_t re
             output[length]=0;
         }
     }
-    neo_platform_free(scratch);
+    neo_session_release(scratch);
     return failure;
 }
 const char *neo_session_publish_knight(neo_session **session, uint64_t revision,
                                        const char *object, const char *function,
                                        const char *source) {
     neo_jit *current=*session;
+    if (current->executing) { return "session is executing"; }
     if (revision!=current->revision) { return "stale graph revision"; }
     size_t owner=neo_object(current,object);
     size_t member=neo_member(current,owner,"knight",function);
@@ -2978,11 +4041,11 @@ const char *neo_session_publish_knight(neo_session **session, uint64_t revision,
     size_t first=current->cells[label].next, count;
     size_t original=neo_signature(current,first,&count);
 
-    neo_jit *scratch=neo_platform_malloc(sizeof(*scratch));
-    char *warp=neo_platform_malloc(NEO_BYTES+1u);
-    const char *failure="out of memory";
+    neo_jit *scratch=neo_session_duplicate(current);
+    char *warp=scratch ? neo_jit_malloc(current,NEO_BYTES+1u) : NULL;
+    const char *failure=neo_memory_failure(current);
     if (scratch && warp) {
-        *scratch=*current;
+
         size_t candidate=neo_parse_candidate(scratch,source);
         failure="expected one detached Warp expression";
         if (candidate) {
@@ -3003,8 +4066,8 @@ const char *neo_session_publish_knight(neo_session **session, uint64_t revision,
             }
         }
     }
-    neo_platform_free(warp);
-    neo_platform_free(scratch);
+    neo_jit_free(warp);
+    neo_session_release(scratch);
     return failure;
 }
 const char *neo_session_inspect(const neo_session *session, const char *object,
@@ -3053,8 +4116,8 @@ const char *neo_session_inspect(const neo_session *session, const char *object,
         return neo_project_knight(session,receiver,id,kind,&output) ? NULL : limit;
     }
     if (view!=NEO_INSPECT_OBJECT) { return "unknown inspection view"; }
-    if (member && session->text_slots[id][0]) {
-        return neo_project(&output,"    slot %s = %s;\n",name,session->text_slots[id]) ?
+    if (member && neo_live_text(session,id)[0]) {
+        return neo_project(&output,"    slot %s = %s;\n",name,neo_live_text(session,id)) ?
             NULL : limit;
     }
     if (member && strcmp(kind,"slot")) {
@@ -3069,9 +4132,9 @@ const char *neo_session_inspect(const neo_session *session, const char *object,
     size_t label=cells[cells[receiver].child].next;
     for (size_t item=cells[label].next; item; item=cells[item].next) {
         size_t tag=cells[item].child;
-        if (session->text_slots[item][0]) {
+        if (neo_live_text(session,item)[0]) {
             if (!neo_project(&output,"    slot %s = %s;\n",cells[cells[tag].next].atom,
-                             session->text_slots[item])) { return limit; }
+                             neo_live_text(session,item))) { return limit; }
         } else if (neo_is(session,tag,"slot")) {
             if (!neo_project(&output,"    slot %s = %" PRId32 ";\n",
                              cells[cells[tag].next].atom,session->slots[item])) { return limit; }
@@ -3095,18 +4158,25 @@ const char *neo_session_weft(const neo_session *session, char *text, size_t capa
         }
         if (!neo_project(&output,"}\n")) { return unsupported; }
     }
-    char *warp=neo_platform_malloc(NEO_BYTES+1u);
-    neo_jit *check=neo_platform_calloc(1,sizeof(*check));
-    const char *failure="out of memory";
+    char *warp=neo_jit_malloc(session,NEO_BYTES+1u);
+    neo_jit *check=warp ? neo_session_create(session->memory) : NULL;
+    const char *failure=neo_memory_failure(session);
     if (warp && check) {
         size_t root,body;
         failure=neo_weft_lower(text,warp,NEO_BYTES+1u);
-        if (failure || neo_load_graph(check,warp,&root,&body) || !neo_same_graph(session,check)) {
-            failure=unsupported;
+        if (failure) { failure=unsupported; }
+        else {
+            const char *invalid=neo_load_graph(check,warp,&root,&body);
+            if (invalid) {
+                /* A resource denial is not a loss of representability. Keep
+                   its diagnostic while still discarding the partial view. */
+                failure=check->memory->failure ? check->memory->failure :
+                    check->parse_failure ? check->parse_failure : unsupported;
+            } else if (!neo_same_graph(session,check)) { failure=unsupported; }
         }
     }
-    neo_platform_free(check);
-    neo_platform_free(warp);
+    neo_session_release(check);
+    neo_jit_free(warp);
     return failure;
 }
 const char *neo_snapshot(const char *source, const neo_code_platform *platform,

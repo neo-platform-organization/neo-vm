@@ -1,0 +1,5 @@
+{
+  "format": "neo.vm-build/1",
+  "depth": true,
+  "requested": ["neo.preos"]
+}

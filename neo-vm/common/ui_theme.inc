@@ -1,4 +1,4 @@
-/* Generated from the supplied Nightash colors.json by make theme-assets. */
+/* Generated from Nightash colors.json by make theme-assets. */
 const neo_ui_theme neo_theme_light={
     .ink=0x292d30,
     .muted=0x646b70,
@@ -17,7 +17,9 @@ const neo_ui_theme neo_theme_light={
     .wall_bottom=0xbbc6d2,
     .wall_cool=0xa2c4c3,
     .wall_warm=0xddc6a3,
-    .highlight_alpha=201,.shadow_alpha=48,.glass_alpha=201,
+    .highlight_alpha=201,
+    .shadow_alpha=48,
+    .glass_alpha=201,
     .error=0x9d4b39
 };
 const neo_ui_theme neo_theme_dark={
@@ -38,6 +40,8 @@ const neo_ui_theme neo_theme_dark={
     .wall_bottom=0x121b26,
     .wall_cool=0x294d56,
     .wall_warm=0x51453e,
-    .highlight_alpha=38,.shadow_alpha=136,.glass_alpha=206,
+    .highlight_alpha=38,
+    .shadow_alpha=136,
+    .glass_alpha=206,
     .error=0xeea28f
 };

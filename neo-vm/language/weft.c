@@ -291,6 +291,17 @@ static bool neo_declaration(neo_weft *weft) {
         return neo_out(weft,"(delegate @") && neo_take(weft,'@') && neo_word(weft) &&
             neo_take(weft,';') && neo_out(weft,")");
     }
+    if (neo_keyword(weft,"contract")) {
+        if (!neo_out(weft,"(contract ") || !neo_word(weft) || !neo_out(weft," ") ||
+            !neo_word(weft) || !neo_take(weft,'(')) { return false; }
+        if (!neo_take(weft,')')) {
+            do { if (!neo_out(weft," ") || !neo_word(weft)) { return false; } }
+            while (neo_take(weft,','));
+            if (!neo_take(weft,')')) { return false; }
+        }
+        return neo_take(weft,'-') && neo_take(weft,'>') && neo_out(weft," -> ") &&
+            neo_word(weft) && neo_take(weft,';') && neo_out(weft,")");
+    }
     bool pure=neo_keyword(weft,"knight");
     if (!pure && !neo_keyword(weft,"handler")) { return false; }
     if (!neo_out(weft,pure ? "(knight " : "(handler ") || !neo_word(weft) ||

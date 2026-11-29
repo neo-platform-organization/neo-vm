@@ -1,0 +1,6470 @@
+{
+  "format": "neo.cli-contracts/1",
+  "cases": [
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 14\nvalue-records 1\nstaging-bytes 25000\nstaging-limit-bytes 21576248\nnative-code-bytes 41\nlive-value-bytes 0\nlive-value-limit 2097152\nsource-atom-bytes 51\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 265739\nruntime-peak 265739\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [
+        "@T0@"
+      ],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e44808c00ad8538a982d0907346a212464169a5afd004c2e4a21400c44515286"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e80282bd0bbe46e335181532e8ab0d0000f5dd2dfe8d997cf1605e9b41d92ecf"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "5\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "94e146a664d755c436ad1427fff82484de28b8756727228a42b4a11b2b7f048a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    contract knight size(text) -> integer;\n    knight size(value) = text-length(value);\n    handler start() = call self.size(\"hello\");\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "5\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "c530808c1d926250783dde939f97728d571f9869269a26c58a51107dbc09e748"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: contract argument kind mismatch\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "467bf6478565dd3f71386e5694234b614fa3aa296afe9cd7f83c50e3b729c2fc"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: contract result kind mismatch\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "27e3705e26ab51b4e73ab9674d697465e8a5ff6089987ce6abb5a49a76d0d660"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app update 1\nsend app reading\nsend-text app update \"hello\"\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error contract argument kind mismatch\nresult 7\nresult 99\nresult 99\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "23f47c29b82e4fa86bef8bdb61dd58df23ecacf239b9fc2542990bd6160ed6b5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app reading\nreceive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "error contract result kind mismatch\nresult \"hello\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d02611a31a22a9f8623cda7aba5f7a4e31739100e830c9667c54175796331c93"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "98f811df6f991840f70f7ae31cc2b121e0d46a2f864a6ea280c4de6bdd9659cc"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app check 1\nsend-text app check \"ok\"\nquit\n",
+      "status": 0,
+      "stdout": "error contract argument kind mismatch\nresult 42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f34cef4b495669b957311493ae9d23fc373c1c3c0f0a23318b4ba3f2eb309444"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d220f5674a5288b6b74963115e0fa6aa18329f961ad2170713f45bf7f3e7fb8d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "74d43d0613db676d262f4f5d0fcc99047a165826a73bc6a0569c5020adfd2614"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "publish 1 app answer as knight \"@T0@\\wrong-contract-body.neo\"\nrevision\nsend app reading\npublish 1 app answer as knight \"@T0@\\right-contract-body.neo\"\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error invalid Warp image\nrevision 1\nresult 42\nrevision 2\nresult 43\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9a5fa94ca3525c87a8a37123193c6f5d37b84a5ee8a6c5dd4e0983e56f33898f"
+        },
+        {
+          "path": "@T0@\\wrong-contract-body.neo",
+          "blob": "7c25808d11d4ef0d8ca03c0328d972fda685ea9c1d5aa508029658e7115d03ba"
+        },
+        {
+          "path": "@T0@\\right-contract-body.neo",
+          "blob": "44cb730c420480a0477b505ae68af508fb90f96cf0ec54c6ad16949dd427f13a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "2606b0cb8c83948ea69f42db552062e1bc2569fe3a9024030b82ddce15a2e4aa"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3035b878b8752235d48db3fc2d934f381f1558fad0dde0fcfca9e622f17a3546"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bbddc6ed2b684ce0d9c3c7e9108b33332f114ea1121400fe89f248c9c3b623d7"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1c5b0bd73f8708f349315fb31e0a048c96c95e3cde66959cc8c64d1d0d33ae98"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "80cd11c66746818edd0be4130d464912fac5b25a85938f4d69ffa30dfc045ba4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5625d3fa67fd164ad2938b2a0e3aab63e19ef11cb7c53af1e01764c33f80a96d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--query",
+        "query",
+        "entropy"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "query-ok",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "00ed977f1f9defb7c99a251bfb8551c41eab614d1b47dc0255e8267fad0289a0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--query",
+        "query",
+        "clock"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "query-ok",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "470f33e8eec5c895ef0d9460328214bc78714752ae45bcb041475c62ed3be683"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--query",
+        "query",
+        "machine"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "query-ok",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e3b58106d37624b2d3ad8c080dc1d09e266ded706d385680dcfc3ba4584b8a75"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo program: I/O channel access denied\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "470f33e8eec5c895ef0d9460328214bc78714752ae45bcb041475c62ed3be683"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--query",
+        "query",
+        "clock"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "query-failed",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1a551d65268f3e4b6d89b34fc444098451771e009189fd16e1ed15b97b0b6201"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--query",
+        "query",
+        "unknown"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: query kind must be entropy, clock, or machine\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "470f33e8eec5c895ef0d9460328214bc78714752ae45bcb041475c62ed3be683"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--query",
+        "input",
+        "clock"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo program: conflict\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "12104472b60f0023139606ce6e82edeabef03c82056a3826f214a1a854694361"
+        }
+      ]
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 34\nvalue-records 2\nstaging-bytes 27064\nstaging-limit-bytes 21576248\nnative-code-bytes 41\nlive-value-bytes 8\nlive-value-limit 2097152\nsource-atom-bytes 130\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 266306\nruntime-peak 266306\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b51755d3e08d52883a1658cdf0a7239b93928753a5da01e93c208a179056e713"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-memory 266306\nsend app reading\nclone 1 app twin\nsource\ntransform 1 app number 1 3\nsend-text app absent \"x\"\nruntime-memory\nrevision\nlimit-memory 33554432\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "runtime-limit 266306\nerror runtime memory limit exceeded\nerror runtime memory limit exceeded\nerror runtime memory limit exceeded\nerror runtime memory limit exceeded\nerror runtime memory limit exceeded\nruntime-memory 266306 266306 266306\nrevision 1\nruntime-limit 33554432\nresult 5\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-memory 266305\nlimit-memory 268435457\nruntime-memory\nquit\n",
+      "status": 0,
+      "stdout": "error runtime memory limit below current usage\nerror runtime memory limit exceeds VM capacity\nruntime-memory 266306 33554432 266306\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-memory 598149\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nclone 1 app twin\nruntime-memory\nrevision\nlimit-memory 33554432\nclone 1 app twin\ndelete 2 twin\nruntime-memory\nquit\n",
+      "status": 0,
+      "stdout": "runtime-limit 598149\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nerror runtime memory limit exceeded\nruntime-memory 266306 598149 598140\nrevision 1\nruntime-limit 33554432\nrevision 2\nrevision 3\nruntime-memory 266306 33554432 865063\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app divide 0\nsend app divide 2\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "error integer overflow\nresult 21\njit-info 2 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0818804cdde89495b11edc6563622a16b4983495186f0556ee5995b4e5e8072c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app step\nsend app step\nsend app step\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 1\nresult 2\nresult 3\njit-info 2 2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1549aaf2c59053b11c215cbb5c4656ced4e3479df1f9d1364313656a685edeb5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app step\nsend app step\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 1\nresult 2\njit-info 2 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3c11a0aae2254d726b9ee13660987a71d8b0446666957b2f75659bf65d4c7c33"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send-text app first \"a\"\nsend-text app first \"b\"\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 97\nresult 98\njit-info 3 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9cefcb30ad38103f33d6b5ed1919d4b7fd23c9dc176811749481908d5a822015"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app calculate 5\nsend app calculate 6\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 120\nresult 720\njit-info 2 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "08933e22399e168244b47cd8b00b60d71f40599e1325ff9814c1e122946e582a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app reading\nsend app reading\nreload 1 @T0@\\jit-edited.neo\nsend app reading\nsend app reading\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 42\nresult 42\nrevision 2\nresult 99\nresult 99\njit-info 2 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "862a3aa25b8e88b979b661cfd1e8242a0c7c73e4690b60a6d26335eef0336fef"
+        },
+        {
+          "path": "@T0@\\jit-edited.neo",
+          "blob": "19492c232bd0f6392daeac7efa6fd5af87219763b5cf76b3616aeda2f074fd40"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "allow-import client remote\nsend client start\nsend client start\njit-info\nrevoke-import client remote\nsend client start\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "import allowed\nresult 42\nresult 42\njit-info 2 1\nimport revoked\nerror package import access denied\njit-info 3 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "abb8b45d9cb828c9a32a6db2b203be560c99f7181e7884b5eaa65a250089786e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send client start\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "error package import access denied\njit-info 2 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "allow-import client remote\nsend client start\nsend client local\nrevoke-import client remote\nsend client start\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "import allowed\nresult 42\nresult 7\nimport revoked\nerror package import access denied\njit-info 4 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0cf58e5dae3c2428c81dd2ad969412d51e48c21252724da179d02c48e8b1badb"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app divide 2\ntrace app divide 2\ntrace app divide 3\nsend app divide 2\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 21\ntrace revision 1\ntrace host send app.divide via app\ntrace app call app.quotient via app\nresult 21\ntrace revision 1\ntrace host send app.divide via app\ntrace app call app.quotient via app\nresult 14\nresult 21\njit-info 3 2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0818804cdde89495b11edc6563622a16b4983495186f0556ee5995b4e5e8072c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-vector app reading\nreceive-vector app reading\nreceive-bytes app reading\nreceive-vector app reading\nreceive-vector app reading\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result [1, 2]\nresult [1, 2]\nerror handler did not return bytes\nresult [1, 2]\nresult [1, 2]\njit-info 3 3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7cd741a88ca4f6feb01179a59f199a5fe0a78e1c38fe57a369571c56d1abfd72"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app scalar 41\nsend app rich\nsend app scalar 10\nsend app rich\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 42\nresult 2\nresult 11\nresult 3\njit-info 3 2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e32dd61b9a7a668003b8ce36a14e34f88d6bf22a955109992d6d17bcb6861c4a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app method-0\nsend app method-1\nsend app method-2\nsend app method-3\nsend app method-0\nsend app method-4\nsend app method-0\nsend app method-1\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 0\nresult 1\nresult 2\nresult 3\nresult 0\nresult 4\nresult 0\nresult 1\njit-info 8 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "35171048007860f9b10e9ce7912e5f50a8101a06154a84213dd5ac6ea7cd2c16"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app divide 2\nsend-text app first \"a\"\nsend app divide 3\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 21\nresult 97\nresult 14\njit-info 3 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "84c112d6ebfa6e560f031e77085065b9f968151c1bdcf9214efeb411f245e879"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app divide 2\nsend app other\nlimit-values 2097152\nsend app divide 3\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 21\nresult 7\nvalue-limit 2097152\nresult 14\njit-info 4 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "901480ab8beafd5710d004ddadf4b94471656b144ab76450a60fc742822e4f3a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app step\nsend app start\nclone 1 app twin\nsend twin step\ndelete 2 twin\nsend app step\nsend app start\nclone 3 app twin\nsend twin step\ndelete 4 twin\nsend app step\nsend app start\nclone 5 app twin\nsend twin step\ndelete 6 twin\nsend app step\nsend app start\nclone 7 app twin\nsend twin step\ndelete 8 twin\nsend app step\nsend app start\nclone 9 app twin\nsend twin step\ndelete 10 twin\nsend app step\nsend app start\nclone 11 app twin\nsend twin step\ndelete 12 twin\nsend app step\nsend app start\nclone 13 app twin\nsend twin step\ndelete 14 twin\nsend app step\nsend app start\nclone 15 app twin\nsend twin step\ndelete 16 twin\nsend app step\nsend app start\nclone 17 app twin\nsend twin step\ndelete 18 twin\nsend app step\nsend app start\nclone 19 app twin\nsend twin step\ndelete 20 twin\nsend app step\nsend app start\nclone 21 app twin\nsend twin step\ndelete 22 twin\nsend app step\nsend app start\nclone 23 app twin\nsend twin step\ndelete 24 twin\nsend app step\nsend app start\nclone 25 app twin\nsend twin step\ndelete 26 twin\nsend app step\nsend app start\nclone 27 app twin\nsend twin step\ndelete 28 twin\nsend app step\nsend app start\nclone 29 app twin\nsend twin step\ndelete 30 twin\nsend app step\nsend app start\nclone 31 app twin\nsend twin step\ndelete 32 twin\nsend app step\nsend app start\nclone 33 app twin\nsend twin step\ndelete 34 twin\nsend app step\nsend app start\nclone 35 app twin\nsend twin step\ndelete 36 twin\nsend app step\nsend app start\nclone 37 app twin\nsend twin step\ndelete 38 twin\nsend app step\nsend app start\nclone 39 app twin\nsend twin step\ndelete 40 twin\nsend app step\nsend app start\nclone 41 app twin\nsend twin step\ndelete 42 twin\nsend app step\nsend app start\nclone 43 app twin\nsend twin step\ndelete 44 twin\nsend app step\nsend app start\nclone 45 app twin\nsend twin step\ndelete 46 twin\nsend app step\nsend app start\nclone 47 app twin\nsend twin step\ndelete 48 twin\nsend app step\nsend app start\nclone 49 app twin\nsend twin step\ndelete 50 twin\nsend app step\nsend app start\nclone 51 app twin\nsend twin step\ndelete 52 twin\nsend app step\nsend app start\nclone 53 app twin\nsend twin step\ndelete 54 twin\nsend app step\nsend app start\nclone 55 app twin\nsend twin step\ndelete 56 twin\nsend app step\nsend app start\nclone 57 app twin\nsend twin step\ndelete 58 twin\nsend app step\nsend app start\nclone 59 app twin\nsend twin step\ndelete 60 twin\nsend app step\nsend app start\nclone 61 app twin\nsend twin step\ndelete 62 twin\nsend app step\nsend app start\nclone 63 app twin\nsend twin step\ndelete 64 twin\nsend app step\nquit\n",
+      "status": 0,
+      "stdout": "result 1\nresult 0\nrevision 2\nresult 2\nrevision 3\nresult 2\nresult 0\nrevision 4\nresult 3\nrevision 5\nresult 3\nresult 0\nrevision 6\nresult 4\nrevision 7\nresult 4\nresult 0\nrevision 8\nresult 5\nrevision 9\nresult 5\nresult 0\nrevision 10\nresult 6\nrevision 11\nresult 6\nresult 0\nrevision 12\nresult 7\nrevision 13\nresult 7\nresult 0\nrevision 14\nresult 8\nrevision 15\nresult 8\nresult 0\nrevision 16\nresult 9\nrevision 17\nresult 9\nresult 0\nrevision 18\nresult 10\nrevision 19\nresult 10\nresult 0\nrevision 20\nresult 11\nrevision 21\nresult 11\nresult 0\nrevision 22\nresult 12\nrevision 23\nresult 12\nresult 0\nrevision 24\nresult 13\nrevision 25\nresult 13\nresult 0\nrevision 26\nresult 14\nrevision 27\nresult 14\nresult 0\nrevision 28\nresult 15\nrevision 29\nresult 15\nresult 0\nrevision 30\nresult 16\nrevision 31\nresult 16\nresult 0\nrevision 32\nresult 17\nrevision 33\nresult 17\nresult 0\nrevision 34\nresult 18\nrevision 35\nresult 18\nresult 0\nrevision 36\nresult 19\nrevision 37\nresult 19\nresult 0\nrevision 38\nresult 20\nrevision 39\nresult 20\nresult 0\nrevision 40\nresult 21\nrevision 41\nresult 21\nresult 0\nrevision 42\nresult 22\nrevision 43\nresult 22\nresult 0\nrevision 44\nresult 23\nrevision 45\nresult 23\nresult 0\nrevision 46\nresult 24\nrevision 47\nresult 24\nresult 0\nrevision 48\nresult 25\nrevision 49\nresult 25\nresult 0\nrevision 50\nresult 26\nrevision 51\nresult 26\nresult 0\nrevision 52\nresult 27\nrevision 53\nresult 27\nresult 0\nrevision 54\nresult 28\nrevision 55\nresult 28\nresult 0\nrevision 56\nresult 29\nrevision 57\nresult 29\nresult 0\nrevision 58\nresult 30\nrevision 59\nresult 30\nresult 0\nrevision 60\nresult 31\nrevision 61\nresult 31\nresult 0\nrevision 62\nresult 32\nrevision 63\nresult 32\nresult 0\nrevision 64\nresult 33\nrevision 65\nresult 33\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1549aaf2c59053b11c215cbb5c4656ced4e3479df1f9d1364313656a685edeb5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "inspect app increment as knight\nevaluate 1 app increment as knight 10 2\nevaluate 1 app increment as knight 10 0\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "revision 1 receiver app owner app target handler increment\ntransition increment(state, amount) -> { nextState, result }\n  result = require(>(amount, 0), self.add(state.value, amount))\n  nextState = state with value = result\nnext state 12 result 12\nerror contract predicate failed\nresult 8\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9c030d02e3512e3ac6c0023545ad5b3d2cd9d54363299de862bec33a9608cb16"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "inspect app increment as knight\nevaluate 1 app increment as knight 10 2\nevaluate 1 app increment as knight 10 -10\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "revision 1 receiver app owner app target handler increment\ntransition increment(state, amount) -> { nextState, result }\n  result = let(result, self.add(state.value, amount), require(>(result, 0), result))\n  nextState = state with value = result\nnext state 12 result 12\nerror contract predicate failed\nresult 8\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0aa256536bbc4465d4549eb82836f3b99e196adb663ee1fa1ba069ff728e12c1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 374\nvalue-records 1\nstaging-bytes 25000\nstaging-limit-bytes 21576248\nnative-code-bytes 41\nlive-value-bytes 0\nlive-value-limit 2097152\nsource-atom-bytes 2381\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 275749\nruntime-peak 275749\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "25b7a4a8b80e41b1317f667d56459403fd5ef930127f6b4f8d87355c3b2b05ed"
+        }
+      ]
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 78\nvalue-records 17\nstaging-bytes 58024\nstaging-limit-bytes 21576248\nnative-code-bytes 41\nlive-value-bytes 128\nlive-value-limit 2097152\nsource-atom-bytes 377\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 268241\nruntime-peak 268241\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9522b2b8ae3e20d8bfa175fec41d751aa57c02a449583c030331afe270fb3429"
+        }
+      ]
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 17\nvalue-records 1\nstaging-bytes 25000\nstaging-limit-bytes 21576248\nnative-code-bytes 61\nlive-value-bytes 0\nlive-value-limit 2097152\nsource-atom-bytes 58\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 265810\nruntime-peak 265810\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bab82254152bab1650bb72a07a2c4635e8363e7e745886b8abb0b1947b812545"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "clone 1 app twin\nreceive-text twin reading\nsend twin change\nreceive-text app reading\nreceive-text twin reading\ndelete 2 twin\nreceive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "revision 2\nresult \"original\"\nresult 7\nresult \"original\"\nresult \"changed\"\nrevision 3\nresult \"original\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f3ed49f06b41246066cf5bf2ced668df047dab605d2e8775b20805f0885811e9"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "clone 1 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 2 twin\nreceive-text app reading\nclone 3 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 4 twin\nreceive-text app reading\nclone 5 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 6 twin\nreceive-text app reading\nclone 7 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 8 twin\nreceive-text app reading\nclone 9 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 10 twin\nreceive-text app reading\nclone 11 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 12 twin\nreceive-text app reading\nclone 13 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 14 twin\nreceive-text app reading\nclone 15 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 16 twin\nreceive-text app reading\nclone 17 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 18 twin\nreceive-text app reading\nclone 19 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 20 twin\nreceive-text app reading\nclone 21 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 22 twin\nreceive-text app reading\nclone 23 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 24 twin\nreceive-text app reading\nclone 25 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 26 twin\nreceive-text app reading\nclone 27 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 28 twin\nreceive-text app reading\nclone 29 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 30 twin\nreceive-text app reading\nclone 31 app twin\nreceive-bytes twin bytes\nreceive-vector twin items\nsend twin change\ndelete 32 twin\nreceive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "revision 2\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 3\nresult \"original\"\nrevision 4\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 5\nresult \"original\"\nrevision 6\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 7\nresult \"original\"\nrevision 8\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 9\nresult \"original\"\nrevision 10\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 11\nresult \"original\"\nrevision 12\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 13\nresult \"original\"\nrevision 14\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 15\nresult \"original\"\nrevision 16\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 17\nresult \"original\"\nrevision 18\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 19\nresult \"original\"\nrevision 20\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 21\nresult \"original\"\nrevision 22\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 23\nresult \"original\"\nrevision 24\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 25\nresult \"original\"\nrevision 26\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 27\nresult \"original\"\nrevision 28\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 29\nresult \"original\"\nrevision 30\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 31\nresult \"original\"\nrevision 32\nresult #00ff\nresult [1, 2]\nresult 7\nrevision 33\nresult \"original\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e9ee7e26725adf8200be3f3d77aa6456b656268e335994efbee71b3f2a1c25ca"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 11\nvalue-memory\nclone 1 app twin\nrevision\nreceive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "value-limit 11\nvalue-memory 11 11\nerror live value memory limit exceeded\nrevision 1\nresult \"original\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b69191bb6671c11c96a87b9602593d107b53db04b66275ebaebb0d4d828c971b"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 11\nlimit-values 0\nvalue-memory\nlimit-values 2097153\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "value-limit 11\nerror live value limit below current usage\nvalue-memory 11 11\nerror live value limit exceeds VM capacity\nvalue-memory 11 11\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 22\nclone 1 app twin\nvalue-memory\ndelete 2 twin\nvalue-memory\nlimit-values 11\nquit\n",
+      "status": 0,
+      "stdout": "value-limit 22\nrevision 2\nvalue-memory 22 22\nrevision 3\nvalue-memory 11 22\nvalue-limit 11\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 0\nclone 1 app twin\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "value-limit 0\nrevision 2\nvalue-memory 0 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "efdab1f2354eaab2a3df1d89eea19e4c35d5415c7620e6d8fb6d4041a4b2cc18"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values -1\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "error expected an unsigned live-value byte limit\nvalue-memory 11 2097152\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b69191bb6671c11c96a87b9602593d107b53db04b66275ebaebb0d4d828c971b"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values +1\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "error expected an unsigned live-value byte limit\nvalue-memory 11 2097152\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 1x\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "error expected an unsigned live-value byte limit\nvalue-memory 11 2097152\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 184467440737095516160\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "error expected an unsigned live-value byte limit\nvalue-memory 11 2097152\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 11\nreload 1 @T0@\\quota-next.neo\nrevision\nvalue-memory\nreceive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "value-limit 11\nerror live value memory limit exceeded\nrevision 1\nvalue-memory 11 11\nresult \"original\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\quota-next.neo",
+          "blob": "d374c0f3f9adca9f13bc6457a66d8e957206924f48e897276fe945bd874effdf"
+        }
+      ]
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 27\nvalue-records 2\nstaging-bytes 27064\nstaging-limit-bytes 21576248\nnative-code-bytes 41\nlive-value-bytes 11\nlive-value-limit 2097152\nsource-atom-bytes 113\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 266132\nruntime-peak 266132\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 18\nvalue-records 1\nstaging-bytes 25000\nstaging-limit-bytes 21576248\nnative-code-bytes 41\nlive-value-bytes 0\nlive-value-limit 2097152\nsource-atom-bytes 64\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 265848\nruntime-peak 265848\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "6d7c7c34133c38695d842fddf13f7d073ebddedf08632198b963ca71aecc13e8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "transform 1 app calculate 1 123456789\nsend app start\nquit\n",
+      "status": 0,
+      "stdout": "(+ 123456789 2)\nresult 3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f336cc15cc944a6c097130039d2732a33db75b5061223551f0f5d786264202ee"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send-text app length \"x\"\nsend-text app length \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\nsend-text app length \"\"\nsend app start\nquit\n",
+      "status": 0,
+      "stdout": "result 1\nresult 200\nresult 0\nresult 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "138742ea8d5cc706cda4c581734bb9e6d938e2558de83ce37d98c4c0b80c7d4b"
+        }
+      ]
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 14\nvalue-records 1\nstaging-bytes 25000\nstaging-limit-bytes 21576248\nnative-code-bytes 41\nlive-value-bytes 0\nlive-value-limit 2097152\nsource-atom-bytes 50\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 265738\nruntime-peak 265738\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "efdab1f2354eaab2a3df1d89eea19e4c35d5415c7620e6d8fb6d4041a4b2cc18"
+        }
+      ]
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 21\nvalue-records 1\nstaging-bytes 25000\nstaging-limit-bytes 21576248\nnative-code-bytes 41\nlive-value-bytes 0\nlive-value-limit 2097152\nsource-atom-bytes 87\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 265935\nruntime-peak 265935\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "138742ea8d5cc706cda4c581734bb9e6d938e2558de83ce37d98c4c0b80c7d4b"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-source 87\nclone 1 app twin\nsource-memory\nrevision\nquit\n",
+      "status": 0,
+      "stdout": "source-limit 87\nerror source atom memory limit exceeded\nsource-memory 87 87\nrevision 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-source 91\nsend-text app length \"x\"\nsource-memory\nsend-text app length \"longer\"\nsource-memory\nsend app start\nquit\n",
+      "status": 0,
+      "stdout": "source-limit 91\nresult 1\nsource-memory 87 91\nerror source atom memory limit exceeded\nsource-memory 87 91\nresult 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-source 87\nlimit-source 0\nlimit-source 2097153\nlimit-source -1\nsource-memory\nquit\n",
+      "status": 0,
+      "stdout": "source-limit 87\nerror source atom limit below current usage\nerror source atom limit exceeds VM capacity\nerror expected an unsigned source-atom byte limit\nsource-memory 87 87\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-source 87\nreload 1 @T0@\\source-quota.neo\nrevision\nsource-memory\nquit\n",
+      "status": 0,
+      "stdout": "source-limit 87\nerror source atom memory limit exceeded\nrevision 1\nsource-memory 87 87\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\source-quota.neo",
+          "blob": "891941bfc13398875af58c72484f6d93005fa702df6246d404e39780e71a525e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "compile-info",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "cells 24\nvalue-records 1\nstaging-bytes 25000\nstaging-limit-bytes 21576248\nnative-code-bytes 70\nlive-value-bytes 0\nlive-value-limit 2097152\nsource-atom-bytes 91\nsource-atom-limit 2097152\ncompile-attempts 1\ncache-hits 0\nruntime-bytes 266003\nruntime-peak 266003\nruntime-limit 33554432\nactivation-bytes 0\nactivation-depth 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f336cc15cc944a6c097130039d2732a33db75b5061223551f0f5d786264202ee"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-source 91\ntransform 1 app calculate 1 123456789\nsend app start\nquit\n",
+      "status": 0,
+      "stdout": "source-limit 91\nerror source atom memory limit exceeded\nresult 3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "value-memory\nsend app grow\nvalue-memory\nsend app shrink\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "value-memory 4 2097152\nresult 8\nvalue-memory 11 2097152\nresult 0\nvalue-memory 3 2097152\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "618c9a04b6116299db793dac793f1c724dde337e8e9d7168a956f355bc2a46b1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 4\nsend app grow\nsend app number\nreceive-text app reading\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "value-limit 4\nerror live value memory limit exceeded\nresult 7\nresult \"x\"\nvalue-memory 4 4\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "limit-values 15\nsend app swap\nvalue-memory\nreceive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "value-limit 15\nresult 1\nvalue-memory 15 15\nresult \"abcdefgh\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0f87f3b725fcd59f4847d35ac18fa5a9ccb35927de7cb753c4f3e29e66f77d1a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app grow\nreload 1 @T0@\\short-values.neo\nreceive-text app reading\nvalue-memory\nquit\n",
+      "status": 0,
+      "stdout": "result 8\nrevision 2\nresult \"abcdefgh\"\nvalue-memory 11 2097152\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "618c9a04b6116299db793dac793f1c724dde337e8e9d7168a956f355bc2a46b1"
+        },
+        {
+          "path": "@T0@\\short-values.neo",
+          "blob": "618c9a04b6116299db793dac793f1c724dde337e8e9d7168a956f355bc2a46b1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5904a4961eff4f0bd3f0d0209ca7a078d97aba62ad792a1dc5443cfe8fd5d6f5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "-2147483648\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cad7833b755afe510b3a0058776dbf995f3a77b987fcd4f54f81e4f2781697f8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: integer overflow\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7fbe8aa4464945f8199352439637ffd7c8b4e29759ef9e567384797cc8b00fb2"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "18\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "90d912087ea480e81564d30d141f5d6326e2e7e3798726ddf2f02081fb68e4c1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: integer overflow\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cd6159eff3f678d41e36993d633825dd96b6120c587f1997e678633b065f0489"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: integer overflow\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "66354100481d51978fc572f40c2140eda018ccf8979648c6325de43773c49cca"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: integer overflow\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "85b768ff75d4042c5f6783870c328e9c227810f5d641da7ba2c828cd8470addd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9c89787efa33dfb394b468c08b8bfbd60b8d745fed1d3494b4cf257a61c0dbc0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "801f70af8e056da599ef72d2c54321b891dc04b37f9b0e4e748a2c7503299e85"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0208079425ba5eef4500eccc42cc3adb3d939a848d99b943f022d47f46f7b76d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "63606de6ffba57ead2fc2ceeca8b8d4b64d0dd7bdbe16cfdc864f3d9346c7e21"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3594f74642296d14d734cd52f94d21ca331f20641f56ad4c54253442960e22aa"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid slot operation\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "156199dd826fcf1ef6561634ef8f9ef4b61e08d7820b0477227d7ed9f3e0de1f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: wrong argument count\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "647ec47bfeef9e0ecbaff289038380f5edc5fa669904e8b73ca2469019b4e9dd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c3bc33a001091dc22cf720a03a0c055f6616880cab8507e39b3656a287f34b0e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "21\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b24957d5cc5e29f0ddc09fca6e6087322eb2421a4e127e26a9dd8bf6c1cd81d1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: contract predicate failed\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c636fc80e1224e53e10b1609574f2bf28a774ae6b43473377a8a9183786fb1a6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ba1e48adfac26eaaa2732dbd5420324f3c59dc04c26e1f134eb980577bde4655"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app checked 0\nsend app checked 42\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "error contract predicate failed\nresult 42\njit-info 2 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c1184d350020900b1b8699c0ae27606d188d56d9aa06e65ef4580622731736a7"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "aecf700b0bbe9876883165bb041dcd04abcc2a77b4b8c643bf234197c93371b4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "54562a1a14b77e55f4d50a0a0121d7940091460e0e7e409472205f3210961e2c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d7c9a78742bb62d47a81d3bf2e7f73988ba3e500a10d278a034e4c616a0620b0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8f67bd450d34cd94dce06aa9ab21c27817f6775e4f03a8fbd8804d08cff3b2f1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "54d9bf25aa580f6736ab6fff3955e4193caf85294e7acc792abf6c83694a5ac5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "66948e4436afc7e9d8fbbfc31c325398aeea4626332e216cafa87f8b4cf40890"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: f64-vector-length expects a binary64 vector\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "be79e3ad9aba4a629cc2ec4363ac4a2aa1251e26348cd43b5e32331b348cdef4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: f64-vector-length expects one binary64 vector\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "787b5a3e2cec94cb57b000ba3c8d0185add4745266e1c0a327487898c97572c2"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: non-finite binary64 result\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "33004252e09e51db319bb4cc7600f1567ceb5d34d82560dabdb64facf05ccf42"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: non-finite binary64 result\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f64925702bf97408b162577d618e085eb43877034ba4c2bc6f5fbbf0bafe2713"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: non-finite binary64 result\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "525f8f2c5baeb4c0c861df094e0387e204b812f696e32a1ab0eb01aec56662c4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: non-finite binary64 result\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8f16f432f2b9b707f1b88e8c75d9731ba1a945d68e4f826174de4946d8c68140"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: non-finite binary64 result\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d00a68890b197e914133b3204cc7852605bf0695c2de04843edf953ed70fc452"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: non-finite binary64 result\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "a64d22d28401c50398b18ebaeac6b0aa4045e671edd13cb559c108a4d45ec29c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "165bcbaf3bbdd286135627fa2d792757b71428829d47f5c5e9287015fee4a7d5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f81cfee7d21bc10f75f186a28a2cca75f52dc7ae7292a5a352f2a9efa6aa40c5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1ec617e00f0d04526338969685d6f20d7c9ffa6dacf9fa22493b8096e25f85db"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5bc5118440b58b4d6077997c5a13e1de3d28fc6d17e6834fa0309b8a4cdb524c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3482f818234c9f3b6301544ca272199f531bba90fad197451590b6737765a258"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "fd872878d9bb727ee90d94657ef227ff918e94515a8daa344d0bb527bc9603eb"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b29cf643897e1db2178a353397efc5b4b9e0ec5ecd03ea050b07b29eae211cd7"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7e944b125629b15cab2e9934932d502ad881466c505c4d438cb9cffaf1f726c0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "35ede750f56a006432954243af72362c8fca4cf1b26d30278f02cd9ef89835ca"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "15e8bcfa31cba0dc2180da7cab56743f71d22af877db55515bd3985cf537cd49"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "453a32788b2f00c9200e86b0683d68c85fbdbbe72cd5eedcba0351cc0af685ca"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: contract predicate failed\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e696a4b9c332763bb26ed81aa5548fce238aca088ba67efed7aab3b44453aac1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: non-finite binary64 result\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d918afb520048031da9c0fca733b940e5aa5ff225309d418fd3faf47d986d394"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: binary64 comparison expects two operands\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "28225f6e1d643393aa26407c425fe25e0cc17853ea74973370747a20d7334b66"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app bad\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error non-finite binary64 result\nresult 7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b0b1eb2f4a6aa682803d23261c31931d9a9ffaf2c485a45a7e594f7232622243"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: require expects a predicate and expression\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d22c387b3c9bde525b407b7b2949267b92f8988494bb683f1acd409ffa44e938"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid slot operation\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8ef2148775800cf7d0b1e9104ea40abd87008c889749d2c485e330e7009382b1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app fail\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error contract predicate failed\nresult 7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0cf07b2942e5169603f3f1d3d513fb0046786d92c1d488c9cdcd626d01559c65"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result \"hello\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "61a2976104cb3b6f8bd85240825dbd212b4da876bcd39761d42df6c4e7b64b1c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: contract predicate failed\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7a6c401bac5c31a65e201e67c5cd91532b2b8453dcf0ca00ca81ad8ef4fa0d07"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    knight calculate() = require((7 > 0), 42);\n    handler start() = call self.calculate();\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b24fd190a3eba81a2c54df267f66f6ff4d6755c6b87d03bf9dd9a9764b660505"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "76e99cbf016348ccccf7e83d2bb0b5a957f7cfb24e3b36527d486aad05d3f03f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: recursion depth limit exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "52e1e7077f48d0d0262b2082b1ee3aedcccc69b0e19785d5788c1bf716b171c4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "720\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1a66be2580fa10f60a2eb9713acef93a138f50714cf0e5af45d4dd45a8e5bd63"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d91e1fe8711f5e9666cda0af370d1b2b38a86121d09c99eb4bf50bdfcb473f05"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "a3c2c62aaa8e7a1489106c9c166550fb17be2ac595b91d84d4e914d037b278ea"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "17e1db30c193fafaef03d1b686f937adef816af7024c709e0202c0998236a579"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "4bdf3c245d97c6b6b9c2dc7fcb8120629d566eb0ba68b5afaca35323ccfbaec6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app calculate\nsend app change\nsend app calculate\nquit\n",
+      "status": 0,
+      "stdout": "result 40\nresult 0\nresult 21\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f41b5820843262007300f65800936d7c5783709807747bb619a91d8e9e0c6af6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: unresolved receiver or method\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "28e365ac705d3b2dd5af9d4c8036dbb1b6dfe08567d55d5d754814d13b93c83f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app calculate\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error runtime receiver does not implement the message\nresult 7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d201ac770b7bc4a701fa8c5d36f4f6436b6116b617089e7195d14c20624638f7"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: unresolved or unavailable object reference\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "4951c289515fc134eb94101a2dd6d7115c486f93613ce7710a23e2a462f88ecd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid slot operation\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e0ea7699f38cbcfcb0a8997944ab2b5f1087bb42ef55b3782c428eaf112a01ad"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9e8bf372d3cf5f281bc9c5ed84a955359e66dba56975aea4b9a7c446250bb268"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: recursion depth limit exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "285489d595fc80085a0ed6a7624788489459f4ca0827c5a3dfd4340d851883c7"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "22ebdd1fc0c5e942d0d3e5cf46ec18b2577fca1fca5d98d2294b4c9b43f20da3"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "a75779a850128309f1c7cff39ab20235c28e47bbf5112c8d46c8729933e918b7"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f8b63af979244cd3cb06ecad54c9d03f76739906151e386a7587f6725a0ff1d1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1e44c6b6c7e56730a0d78ecbf9511f52c4bcd3e7f2b8f755e324dd3a4045a189"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e768623f74f6d492a3b9ca2c54201f9243658fe085d28f818230d9b0a2a5da08"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "6\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1c32760a545902b0300dfc860a1930e08a058887b9650ba264ad78c039977801"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8764648ebbdc6624307e3a90aeb979dc7000d2f40334914eaea48fc0c2d203da"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "64189d83b8913fd1757079971aa99f05732db0ceb4fc83f85a41f27230dd7504"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "12229367b874444acb1bbe13f8bb37e71cbe34cccd1e305290e97e768e59a348"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: nested handler did not return text\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1874c31f0711b0b3ca1658c390099161a0f95414944e14e0c0e30040980093cb"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: recursion depth limit exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "adffc190042ff130553778ef452315392b2ead9ae114b2c9c4d98f8747e1a441"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "256\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "99b83c86f2163c1e04e01a482816ced69c005052a2ada9936013eb6206f7ec72"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "4\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "038611f3e5bd551d51612bcacb8bfb8d3d156db36a2785196a2c19cf60d583a3"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app bad\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error sequence value capacity exceeded\nresult 7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "17c29d909b92a606a42217dc2a60ef155276c0c0b4dd5cd6ddeb78752bada959"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app bad\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error contract predicate failed\nresult 7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "6a31b53222655b7e1c9c2fa7a6f8f041cf5e72eb8181e065f213730b5e8cb9c6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app reading 3\nsend app other\nsend app reading 4\njit-info\nquit\n",
+      "status": 0,
+      "stdout": "result 4\nresult 7\nresult 5\njit-info 3 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1093f2bed91ece315341e449eb973a35985fc0a8c806deb8743e6041cd0da452"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app fail\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error integer overflow\nresult 0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cea7b860f5688073769dfa8350bbd6ec92da2dc44c93aecd13ee0a7fe137b149"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    knight calculate() = (19 + 23);\n    handler start() = call self.calculate();\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "131ad6521924ac65e5092d7da78dae2018eb28eed743c6af75ea747bb801d73f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "b3c50a8bec2ca8f9e53af39e65740da39d7a30e4a3e3ab6927961e72fb27a42e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "roundtrip",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "255\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "688aa5a037721f0caf18c4de7904d3ae8f711444bee3912e32fb53f81a4c8c46"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "-7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b5b161da185c6041547c8c174d56f67fb1f79e20ad2c60a0f1353cc626da2421"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ed23acd3abe9c103c61a73822741d6e5ecf4ec2079ee21ae11daca21fb0da0da"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "87d68e411d2ef9504c55ded2c642d632a5bf435eb42ac7427b53b49f63e4b9c0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "-1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9d33eaefd2024de3cae5734fde48a4acd8001a1cb3f83ca63f8bd0ee9cdc5f56"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "4f9bfdf920829b1cd620281a2ff1b387b32429d84d709e74b9f3b2c5123a17a7"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7132353c1dd118f8853b432d8da9ef05942e66eeb99dc790259ce6785c6cfb39"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ba557730e9c19ad85e42aae08ad5e9a2458a976c38a782413b392e9379744b3f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9dfdcf78702e2b2b10b79117cfa103711cffddda1f6583aa08d5eedf7c67e1ec"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9c1398b7781def6226c00bbcf06fc6d1abd759c9fafd1e0aea2b96459bdecba6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d505133e89ab024943c193bbc8f8dec67da4ef4835a761652f85a6ee454172e3"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9ef803d5bdde67fa076c717385fd83c0fbf074eedcc89dd453bed6efb00b41a9"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7a2c5bc6c1324659292c1ce105850ea1b396b80b6f876d89447091a58d950b3d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "dc21fc2a7366b4f1e2b2ed9a5e2a5b4a59607fc639444fae2bdb2d9b18e8b213"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d835cf6f1afb6db519a619a83d676ed6ebe3b3abef132ce38800af268982b05d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "2e16bbab7399c9afeea02627a29ee7bae62410cdc8607f1eb6f795521d6c015e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f1adc3fb6a440c7f60bdd3edc5b8a2696c04ab43566f9fdb1cb46a7502b3fee2"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5aca33b04389d7172d7ddeb3969d2a4971ff2312ecf9c1bfab907af74fbdff80"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0a773fa14aa7e2213f952f55d1ea291b393513720c07648a48756ed9d470c33e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "31e55be65a7ea44d1d82692c7428a9834ac8aa6dfb733cb8ee835f34c19d3da5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app bad\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error sequence index out of bounds\nresult 7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c31e056b744205d80919c891aec753be993bf62bacefcc88a0d5b8f645fb5bdc"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result #00ff80c0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "14e345a443982ba57ed1ad2bc8a374ba181f0e7999ef2e4fcad7f0db3a7bb1ef"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result #\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "90ea83e8c2628e4eb641e4997814b58e2fc7bf344ddadb17407d361ed69ff62d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result #ff80\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ca725ee24139bcc7c31fdab1793bf1dfedaea37b3f63133239336fe7e1e22dcb"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result #\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bc6932c12515f2227f0a625c5df765d5affd0938a3eb065173711ad91f3653c7"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result #ff8000\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e677578e80449b80354c4e5fbb85fd304a27b26030ee72d0c7078b1a82c7c042"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "524df9cedcde6c7365596b7f15b144f77c2074596b2255bf0c696c9d17a43258"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "16324d4e27b033df31c25788b3f1307a0b8a0737678705296ccb5940280dd538"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "64b05843af6b5aedd6be16ce9eccd0a5957a895b818cb9e587d575e7104b0f4f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5fe0c443567a6ce30c9194e190999af59f9ea051d7ebaf3dbcb8dea834cc4507"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result #ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "53bfbed8463b09d82e9ddf42bf9288ad12b6ff142fcb9244ebd0dbfab0f9d8bd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence value capacity exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8ff881ea636f752b788331d2169b773db2069a72b4783a70f2632e2e522e41dc"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ba373ff0d177ab4b046645108ce73b043560d1feb33c05091625f25b10291366"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "fdacbd0f5cd66ee4858489fc1792aa2175ba1b1774057b56436606e405dc760a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "a2ce794c541fcb67c00cd0c3c6a152376d8d836d0d0e10ec03570bba62986f4f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "81bd9283e4d268af69f4fa423f1305326605c33c8201cb0a1e5cda6e612bfb00"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "da442223a0fb1cecb39efb29c38c2c26b4670b82d56d2d4bb423ab8564251a9c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ca3d9491eb313aee6132f8fe3290e40a650cbb004075e941af00994c77f88174"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "2fee4e9509aaf933142141ae2e23c4b5a8f3da7aae24794d0ea2763d869e0463"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "db8797bcb5fef447ccb2052f56a2fafd2d1503a8623a8dadfadc5723183323a5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c35c24db408a80286d01d62f6f5b27e2835c87842af747bf01970b6d6160b9fa"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1217bb2d0990bb88c24ce386d128b8b1f2d18464c3638de728e7c355fec97f8c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: expected a text value\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0519ac00f9a4b5b37960f0c91f5567ad85750954a186dfe0216477116a75abab"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "dc3039c1b26681d51a212f76945f97580736775ff6dd63a2df38b7981e732c78"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "255\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7b2b067960c02deec487f48248f6089f111b0fb5d8b770761971037bdcb6aab5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "206\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5e91b5513da57d67d50ace1a371a64991107d98daf9856c63c54211804b779b6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-f64 app reading\nquit\n",
+      "status": 0,
+      "stdout": "result 2.5\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8b9328ec0f59b25eb3bba2bf9ea7261bdc04156009db34f352e971526dca47e8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b4afa3385bfa1640524b66590b156d5478304397cc56f2e3d789525b46d61361"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8c2e93661cd68d4a6795e29a234345f452348e128ea87302ca1072cf665a6658"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c0b212345e76fefcea99e380530b5afa83a83b2bb4fd2bba012d9b2fc936be94"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "050ff4dbc258bdb33eb89206b9f9b3de8702a1a038add255624a269f57d67de1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "6a8e6f8c89c8948bc2e87d69199f33118c2de9ff0f167f8c85bf142fda0ca3a9"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c9d47a836faf81cd6ee861642b598c8ce93ee3fd832a8e7a1931cef3cc557ff1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "78ce1d54c4e8aa7e2f4640fd4e623cfb4128bfd4f761a31f7fb6a731d1d7477a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "726a1b027307157594585deb153855034a64b2e96a3c85f152bcf6ea635bfdbe"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "87acdba9d75faec8890142617f0cfe8c422b45c24e25657ca701f14dd2b8e26a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f85a4d0076ce8f417e43232e0599e8808485229a4586344e36c69fae01d3a3a2"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c988aff7c5b2ff96507ec55a54c9c414820f4c6771d602479e2c46a4ab21a3dd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3a8b5f1802205e31b9cf145dd197d959c9afd6e36d1157e0ec1160a58de70625"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: byte value out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b66b9b6dedbf6237747974c58bdf2abd87be4ce77caa43920271500666b5e5d6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: byte value out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f6995da776ef260d737cd141ff0865c6219cbd70d951d2cba09ba79f626200bc"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: expected a text value\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "4c09c2287787f7ea59eecabcce7d0f68a711eedfca20aa78eaa6d3dad2193e00"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence update expects source, index and value\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "69a10abf7be3cdd144d9c7a4e6c55c88f90ef02bab1b0614f5feda62aa8ef24a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "255\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cf30c8668c730098e7a25fb34492a7bb550c44aa0a3143e55b93aa9b5a008942"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "-7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "72383fd53a59f774605133be3d9bfe30d642368f4438c7bc4288f3d9a9f32924"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app change\nreceive-vector app reading\nreceive-vector app result\nquit\n",
+      "status": 0,
+      "stdout": "result 2\nresult [1, 2]\nresult [1, 9]\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "75f709813e0fd5daa71c8b68ef9afe5c3b4585830aeb1320a8449fe8b5105137"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-vector app reading\nquit\n",
+      "status": 0,
+      "stdout": "result [9, 2]\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "349c4cd17c00dce238bb53e3676cead17c02d388a2057a0e822355abc9dbf541"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    knight calculate() = vector-equal(vector-with([1, 2], 0, (3 + 4)), [7, 2]);\n    handler start() = call self.calculate();\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "31b2c3060facdba22ca7798d9fa818c7374f684a76c4ff8dc825209b1b1176be"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "0166ba679b8de98cf27d94f3097c593e355bf5014b5d5161c6a3a9f62ebff667"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app fail\nsend app number\nreceive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "error byte value out of bounds\nresult 7\nresult #00\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "079df72fe7e87b2de67b00cfcd15008bbe91b378860e8e564a04eff055329a7b"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app compare\nquit\n",
+      "status": 0,
+      "stdout": "result 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cf77fcd1a77b9b2b78520c7d5a481bc2765755a2321ad1e97838bfd2c6a10875"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "958949fd80a40c824d8bd634c260caccf43003c94aaf6780515e97139e9b1c71"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e8ff1c9c2d3bdb98f6f0c6666ea82c09cbcc1c9abf62983b519797be40f79a93"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "fa8688e2ea0c3315758be7dd7142c5380645254a0c61483131e8336db32cf6d5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f9a7fb147fff6022b3214480033ec56a7804a1d8c4e1064f9a30be87c1126c5a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "76f806e85d47eea09c2bf5e3ef3d29d7c7d725a7b8e9d051eb28d51c09f2f951"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bcd3e8f3697c9f539c69d80b431fe36e603a0af3221d378ba097d845f0d3e46f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: expected a text value\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "08751af27288ce71c34d4fdc618675f8e3a11f223f8277eabcc2274188053aaf"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app compare\nquit\n",
+      "status": 0,
+      "stdout": "result 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d29b89e8b0eb535aa6463b1c778b5a638e3376f6764a9b94e6e79a2586057ef2"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: expected a byte value\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e719ad0f98675ae9455ad00907333950f5a17878f668d777b9910e8405958ce5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "255\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cc2f91891f5f7403ae709bd056182227fdd408597235ae1758f2c73cabaf7cb5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    knight join(a, b) = return-bytes(bytes-concat(a, b));\n    handler start() = bytes-at(call-bytes self.join(#00, #ff), 1);\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "255\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "42a4a94ee985f3e4e0362afc6ce276416b21957d9641823954243dce9782572e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "de4bdad93ddd94f052b435af46bfd258f185d8851bcbc24a9d66c19bc8f0310e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "046ab1d1de134f25c9d6769ffc47a77ff74e031abc687e1eea38ecade26af4a3"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "128\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "07f87e177a423c6f3f49564dc779a5fc2ad47f5c4aa9893ef4ca464e94088358"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: collection element limit exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "736995a1bb4f146354882cbf9c88479afc4bc5f9bc3c5db50ef7f5ab79e8096d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "127\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "749842c0ed663c6061c8ebf416da221330d0b59f83935b4ee36fe110da9620b2"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "63\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f7ec5e026eda81020f4aa02ca47f4829b4845502ccced327c7314417c6140346"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b1467124af1d5a086618d9c3b77329e6e441361c20901ea107de6387f83bafdf"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "13ded29574d8110fe81e0699375d6f66e755acb4aad8fc4d0175c37b3c3a1430"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "2f5eb05f373e0e38758ce9e152138aea29ca934d89e9629c6d1c022759eb97a4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: collection element limit exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9048bd90788b22e0e31f899e544d5e1f4239c2f7f8f10a18dbe59ba77891c1e8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-vector app reading\nquit\n",
+      "status": 0,
+      "stdout": "result [123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 123456, 12345]\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "2e331d6a65ac48f760cda2c73fc3524300bdbc5f3dd79afbe02d452773468d26"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app fail\nsend app reading\nquit\n",
+      "status": 0,
+      "stdout": "error invalid constructed value\nresult 7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cfd4b7cfe70c1f19817711b8309b411bc7800063de12c5bb054acef3c299e507"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-vector app reading\nquit\n",
+      "status": 0,
+      "stdout": "result [-2147483648, 2147483647, 5]\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3fc5df0534d782a4f5d76cf26b60626462333ed05175c5f10a5f2b31b84aab60"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b48280560d9a5c17dbc6c82832e732636da2f2faefc20aef6616f2f9d8e98919"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "-7\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "403781ba48a70cedbd7a7c011ad6d3573e1e859f38eb157fee78975c507520ef"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "4\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c55b035e5cc8448d3bd30c567f7d12cca692f5adae0e6852520a09ff29af7d4d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ee78909351f45a41d3bb6578d6d5f2a18e7bea43898bbe918f49a56c27bd8a2c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1cde87f270c3fc792c22cc65380223ac02ced4490b8a820bcabf7989d2bdad4d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0617b1ec988b49826f607c7f1cdf77b322ad8558f1791db14deccc2f6438504c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d16684ae10cad1da49ea9478dac25ecf7a5985d7a7e0cc5c3e06757047b3f71c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1a8e016b02d55ed220bda1f8f356d5a64ae284ae94f16e3cccf58dfc46ddaee4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence value capacity exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "989798d5260c187a9f1f1e4d221ff2130c1d8084389b6d3f3692a6e93e0e5be8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: expected a text value\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "65a7ec08388d42e692960bf143560903db2a7d7afcdf6b4b27c7390fdc425145"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app change\nreceive-vector app reading\nquit\n",
+      "status": 0,
+      "stdout": "result 3\nresult [1, 2, 3]\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "215073ffc72f74aede744097069243585bcf985d05ffb9f8e2ea834e224fe18a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app change\nreceive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result 3\nresult #0100ff\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "88d0bbec6cb0789634db836aad6761df50d4fa2df09e981db672d6d4dee515b0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "255\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "4151798cea34b1c86bbf2b68408eeeebb6dbc54c954a2849d718b522bc66f3dc"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result #\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b46e1fc28b76fad873cf232896a29ffea9b03cf4d15c0dce832aed35b914409e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "result #00ff8001\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9e54e3f640d3121ac9f6d2449885c3c14e8ed98f52bf7a51c6bb656e4cbd3aea"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: byte value out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e88231b77a3250b8488e2df8a3af9b13d770aa675e74246061de21c07f724ddc"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: byte value out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e4a52b865de5636b30072cb3238f81f872ec025c9e84186dbc46f3fc9f14744e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: byte value out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b6c310d372e699fe5e3c1fb54507fa591f80fa9f43374421457979f2937c185e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app fail\nsend app number\nreceive-bytes app reading\nquit\n",
+      "status": 0,
+      "stdout": "error sequence index out of bounds\nresult 7\nresult #aa\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "dce976e31cb873c220ccbcbb8cc9e2c404ff904fd1a51c470e4f65d6d372021e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-vector app reading\nquit\n",
+      "status": 0,
+      "stdout": "result [1, 2]\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1bcf04c17f348075efce4a9f4d6673f108924bf5389e9346bfc499d03bb4fb99"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    knight calculate() = vector-at(vector-slice(vector-concat(vector(1, 2), [3]), 1, 2), 1);\n    handler start() = call self.calculate();\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f92308da1bcfde7a501339b7f42f1756c7fd5b2c54e2b5128735d0c9b3e49abd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "f511e9fc486d4bf80ba109ebaec5142d79c74549948e801099636f7ed7314af8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result \"hello λ🙂\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "679320907ee319b8c18c4e74fb61f843263c8ec4dba2b1bf5f25d2a5c4c355be"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result \"\\\"\\\\\\n\\t\\r\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9c056a5438cd56b7ade81ec940425e2a9b2edcaa65521cbf76bc8ed3ec88d54e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result \"λ🙂\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cfb2191c320725e56e1ad55c784880c4f26be812f441e6f621443772c835935c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result \"\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cbeb1a4e39dbd113f2b936e683cfce3fdb7656dafd9d5ce04e0dab6493e491a6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result \"λ🙂!?\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "47f226f59d46947dccfd4fe5903729c4cd01298667accd4bbddffaabed3d5ea4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e53f27bb0d5935766a4519cdaf76ec5dd16c433cab37908eb715feea64e6be33"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "5\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "2f7383276b56a8b1f9a3470bb23acf00a6152c6f2dc87e9f9b3ff31f5224998e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "128578\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8059c3d524b28bd3d14ffd19078fc1ebbd0de74ac5fe6beec44374dbc0dfd4b9"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "63a1e261b761f7122c3e7817b0f90dcbad0eb9bd03a34692fe70af45de6cdaa4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "65\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7eedfc182f186fb4ad0576e59ff549a7bf077e5bd6aa126663acfaaba42072bd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "10\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "338247809e423c5865408c6027ca867d053abd26922ca0fb62d3f98686d27043"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "233\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "95a3d2bce915ee50012f8b629294936c00c6e18b499b039815f165abffa42b1c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2047\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e74b58e52116fbdf7c2426ee531a38cc56b7797ee27d01bd5493ef9f7abbe14c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2048\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "6f81c06115f0e31c2d65135a5e6d564ac5d6ce3f3e9ae860b81838bb1853cc66"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "55295\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "fb31a1cc372634fcd20faae09a894c987e0282d960e595a46b08fda2e917c53c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "57344\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "c779fa127e1ad018af521531b2b3173c6becaab4d51f98f0472d914a514a4b47"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "65535\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5f5454395f7c5cf395aa391a18d1e3d2d62acaf72b1c53e60ff3add37abe70c1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "65536\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bca5a8d55f07a2451397a45159a820d9e181f4c6823f252eec5278fc8c02caca"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1114111\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7a4df8a7aa8f4bba86bc76ed01f90dbaf817ba29d52d379f052c95d511ce1d9b"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result \"́\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "6ae70bf6148fc393fcf20037811b2548b054c277e020321635b5eadf54285fbb"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "785062349fed7ca3a654226371d8407a18bcf382275a2bee894731a56ffcdca4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    knight join(left, right) = return-text(text-concat(left, right));\n    knight exclaim(text) = return-text(call-text @app.join(text, \"!\"));\n    knight middle(text) = return-text(text-slice(text, 1, 2));\n    handler start() = text-scalar-length(call-text self.exclaim(call-text self.middle(\"aλ🙂z\")));\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "6bb64aa42de06618a5266cbfddeb0d59e98c46786a45de57f31f073d08c209bc"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "120\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "60fef690869ac44f17a868379e626c2400f7e2b7cda7c5d639f200b723fe4eab"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nreceive-text app stored\nquit\n",
+      "status": 0,
+      "stdout": "result \"old!\"\nresult \"new\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5ec5537ce7b713bdd83338313b015b13534f6aee3181c2c378576d237dd38e14"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "hiλ",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ffba8c1ea4493f83df8afa08c8b200a58f65f68e072a1467e2ddd1a078456f2d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo"
+      ],
+      "input": "a\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000bx",
+      "status": 0,
+      "stdout": "a\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000ba\u0000bx",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9783d58b0d56783a050b6f40a3671db5d5592da92cad4ca4e190db52d6b9928c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "7326fb01522093cb4f4c25876ea4b811a0b44588143c4f1b8156da56a501112c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo program: I/O read exceeds current byte-value limit\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ba09bd786708e863dfdb2c84083030ed54b71589968a59df829e4b4ab87bacf0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo program: invalid staged I/O payload\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3eb387f0cc233a4117502c0b720aaec27efec9526e570dff81986fd2893e9423"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: expected a text value\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "5d885eefc956821f061a182ca129cb2c8b391e6d0042c81b2383c6dabae1b7aa"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: nested handler did not return text\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "a2da111bfc96d65b119be0c83747485298736d3fb2838a96f59e6b9b5387f094"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b8cb6a609a34152686dbcfab3e0d531c25a49d4c34e25c673af481eacd3933c6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "704b08113c5423a85f16004fd49f9a724a9416d4d4ca153a0d7ed0d835beb598"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "135cd6c7b1b80b0de4fea06d466c292341a93f468195dea3c1f210d93bd1da46"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "4a499601c871603e7a8abc46fae6c6c22a67bc43f1fce260ec4b04c79b2ca4e4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3a14ddbd2e5ac496a0093727afcb13160bb24af9a310c67542dd1f5dfecfa1a8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence index out of bounds\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "94c47d0afb0db7d244246e2ac0101db13ca8cac5e1715b4f4feeeaeadbed3cb9"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "receive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8cb77abb49de182bca4e31e89a7229f44c357907a16f361a6383e49af5539728"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence value capacity exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "1a3986e5958cc4fea11aba189cf78c8502c302f95a21b3502c6967d104cdf3be"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: sequence value capacity exceeded\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9064cca9b777abbfd8834b6a0eca0d99784b4c1623891b22b7643be9d2f0a826"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send app fail\nsend app reading\nreceive-text app text\nquit\n",
+      "status": 0,
+      "stdout": "error sequence value capacity exceeded\nresult 0\nresult \"old\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b49a1584a4a14cc32e4627c01fd60e4bb456e1c8b8370a5988e6dee5988327d3"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1021\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b83fc200fe189ec2e5851d07fe4c5114b8f58b2fae473271de9decdc154db517"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bd5123c3c10aa26dbe10ec45a20742e9f8422e13530143a77d1eceb564e5bd81"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "511\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f98ce1b20c3895a8a635cab5d2ef7c81113aba0e92cddcf4ee510177a43db3b0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3639a2f8e14905d5232f714cffda19e7177c0861c2b8595ef89aac82d7b29190"
+        }
+      ]
+    },
+    {
+      "args": [
+        "session",
+        "@T0@\\case.neo"
+      ],
+      "input": "send-text app accept \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\nreceive-text app reading\nquit\n",
+      "status": 0,
+      "stdout": "result 1021\nresult \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bb427b4053796be7d5f8639930fe7d377944f5b5f6aac50a2b18e05ad0f376a0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "255\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "4356f418d90bfb0284d683cf6c8d82c6898ed236833846675b4f063ab19b0892"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    handler start() = text-length(\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\");\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "b83fc200fe189ec2e5851d07fe4c5114b8f58b2fae473271de9decdc154db517"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1021\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "80370829caf37db2b26640404541209776d786c93d07fb4f2a79e8a6bc41c105"
+        }
+      ]
+    },
+    {
+      "args": [
+        "roundtrip",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1021\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "298e6e2e985cfdc5d11525beb17a4864d4263f02f5d7737609c82abc5bcca364"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo program: invalid staged I/O payload\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "2b987bc5064cd74bcf3314508112475877328f6cca5ad48934d553144dd88448"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "4690eb580eece951c9ec44260744109d7eedc65b42790236025f414dc6c1556f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--print-result",
+        "--",
+        "λλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλλ"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "400\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "a7a36a5ecfd156edca919a84f3b062eac8109eb95604f9e008529f1ace349e71"
+        }
+      ]
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--print-result",
+        "--",
+        "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "400\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "script",
+        "@T0@\\case.neo",
+        "--print-result",
+        "--",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1021\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\λ-🙂.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "42\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\λ-🙂.neo",
+          "blob": "131ad6521924ac65e5092d7da78dae2018eb28eed743c6af75ea747bb801d73f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "library",
+        "import",
+        "@T0@",
+        "unicode-source",
+        "@T0@\\λ-🙂.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "revision 1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "--manager",
+        "@T0@\\λ-🙂.neo",
+        "--clean",
+        "--preview",
+        "@T0@\\画面-🙂.ppm"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "dirs": [],
+      "files": []
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "1\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bf960dd646dbe8f793a2ea98f290d0036cba3f424ecce21bf22c0e895ccc2bfb"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "3e97481cf924f7170b440542b1e06e55345e88573ab79b0090588ea8eb0e90b8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ef5cb76e7ad1bfdc0f16a7b3cd155afda63ad7218999e227895fefccf59d9ce1"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "4\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "39a8150848b13e8f67fd369c5c7ac1c0cd08ca7d3f1ef6c21622107cfc1b87d6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "dadf4145c641104311f0dc85bca5ef377b42eee44efd40ecfbf04589d4dab09c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9e2e424f68228e4b4d448738e7a754bd3fec6e148bf8c411003b006a892bb52a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "2\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "2eff293c91060fef03ed90bdfb37a1acd24880df2a69e22b3eedee0125686b9b"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ae9b171d46223cd9c21f3f1cc6d63a077a9b39cfb59fc8ee9c0e47c386b28b00"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "9a8c158d49814afb332ee0c2c0212ba15b7607e7a723a2bf97d0f54c329ddbe2"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8db98bf4872c21837554f4caec179c599f4a5708fb9f708d4cdcb88729af53f0"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "f6fe2a9ca89d4acc99e144f6777d10fcd97b45c310183677f41e02da8763a036"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "4\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "afd2a6115a7be26bb8686b9f294292b4ba8afa07984a07ca5e8be95f56283ff4"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "4\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "cecdcbcad0fc3fc05e2c14e857c91c45f5ff707b93d8a197fb208d3e1d3ecaed"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "6\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bd9bc3c1b4bf165d9992cf54afc060870e730e8ee6bb90ed6ad3da90b838f64c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "source",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "entry app.start;\n\nobject app {\n    handler start() = text-length(\"MARK\");\n}\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "31d468b2b4183ef07525312930b53ac872ae56ede86ce931d9b02a744409d80c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run-weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 0,
+      "stdout": "4\n",
+      "stderr": "",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "5388d2b2e628a6791338950f24830f61dea5a51c55bb98b59086a2a2d3308c8c"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "40dc2c660f1ac1488f3670e27d96d158cd0b5cc4c97b2e891f2ad8cd3c867114"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "08ebc79f5b53b8904c7d28ee415c03006f92f18905c372a5ed89379373288962"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d3f87b68110595bd71fbedbbd4fdcca7cb03570acfd918806ba3b66194f4265e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "5c0863459807b479f0fce4b100a6d5246aa05e2973e6301b5d0157044f55cbbd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "51b97ea3bca1276a84faaae6790d11cae25c38c0d1a03095c5ba2e0ffd4a497e"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "c5dca14ed376c441a437607542c3784c5ea792bd5a1bbf24ee985b090aef2d56"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "86c8b0b834f1110bd9fade5bc31c22d1e046451b3fcc31b2b27b0eee196344cd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "a49647f21523780eda95351178ed504c6946f7350544bfeefc1134d652f6e1cd"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "ef35847fe1b9b61c44887cdcaf0611627813102086ba63c8c6d2198bf0727ad6"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "7f90f7eeb11709aeb01b449423947f8f3c06a476294320d929c14130c6c584d8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "715f20002a8cb6092cae83660ae9cd2c6f55eb954e5d4d0ca2391444800dd7b8"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "be45ab7173d79916f7bb30bea7ff98d40201b9f05f715362fb2b71060f866f91"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "e3187c8bbef8cf7257950e89c4bf81ebc64159e0a97b349d7e618a51daab44c5"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "e878a15bc142c99badb3eb02defe7271966442af98011b5b5ecbb8a933152aef"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "34995a0500d34d14fb79a330d6443870120de820c636e540d3f59aa1143ec87a"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "c989124eee6ca1267cd6f412ec6a4939ae7199e5fe24932e8ff62721dd849564"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "bf2347e7029a0db224845b1daaaef5b6247a6cac52ea30362811875ea2f51293"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "976c4f73ad25b4ec8b2be68de7ca3922d8e62067af6f925a17a7b2e46d626681"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "0c918e1c18d59c67ed725ed650a93b1b1dc3efd85c5175506c29cfac5928720f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "99966c2943592bed7559583780f9fc986f8a8b87b6facb9dd8bb0c71e9561995"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "d2d9954bd927fa8479246a49fe39d8e899c9fd7087c4ec3d7d9720e4f19e9e8d"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "7d4b94b5d17b336b17503f2495e7a1d42c26dee4b87ba7ef9e41b2d8e0d9a7ff"
+        }
+      ]
+    },
+    {
+      "args": [
+        "run",
+        "@T0@\\case.neo"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Warp image\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.neo",
+          "blob": "8123cf175b76b23c0854c350bb8ee480d49c73a893993a32d610d44dd0432a3f"
+        }
+      ]
+    },
+    {
+      "args": [
+        "weft",
+        "@T0@\\case.weft"
+      ],
+      "input": "",
+      "status": 1,
+      "stdout": "",
+      "stderr": "neo: invalid Weft declaration or body\n",
+      "dirs": [],
+      "files": [
+        {
+          "path": "@T0@\\case.weft",
+          "blob": "cf340743247b2e61cd3b507a4d14c206507dd24abd1f06a27f7cc48550ff522a"
+        }
+      ]
+    }
+  ],
+  "delta_files": true
+}

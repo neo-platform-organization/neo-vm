@@ -4,6 +4,11 @@
 
 These naming and formatting conventions were accepted by the user. C implements neo; C types do not define a class hierarchy in the language.
 
+The runtime, JIT and platform adapters use C and optional assembly. Build helpers,
+asset generation and test runners use Python. Make owns compilation. Do not add
+JavaScript tools or a C++ compiler dependency. The shared `.h` extension denotes
+C headers in these repositories; GitHub classification is recorded explicitly.
+
 ## Names and layout
 
 | Element | Convention | Example |

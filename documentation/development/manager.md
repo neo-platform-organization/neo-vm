@@ -162,7 +162,7 @@ It remains independent of the selected graphics API and operating system.
 
 Optional appearance and user-directory callbacks use platform service ABI
 5, together with optional directory listing, bounded file reads and native argument conversion; matching
-platform components must be rebuilt. Language ABI is now 4 for the larger value buffers. The
+platform components must be rebuilt. Language ABI is now 10 for shared runtime memory accounting and policy. The
 neo image and its application UI have not been themed in this change.
 
 ## Standalone boot

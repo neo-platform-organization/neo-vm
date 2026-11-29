@@ -90,7 +90,7 @@ not a new executable syntax for Warp, Weft, or Knight. A native bundle might be:
 
 The manifest sits at its bundle root beside the declared relative payloads.
 Native roles platform, language, and entry also name an entry symbol and its
-interface ABI. Current supported interface ABIs are platform 6, language 4,
+interface ABI. Current supported interface ABIs are platform 6, language 10,
 and preOS entry 1. A native library contributes selected support code without
 introducing another top-level entry point.
 

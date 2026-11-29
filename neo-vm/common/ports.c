@@ -45,6 +45,13 @@ neo_status neo_ports_unbind(neo_ports *ports, const char *package, const char *n
     if (index==NEO_PORT_CHANNELS) { return NEO_CLOSED; }
     ports->channels[index].active=false; return NEO_OK;
 }
+
+neo_status neo_ports_bind_query(neo_ports *ports,const char *package,const char *name,neo_service_query query) {
+    if (query<=NEO_QUERY_NONE || query>NEO_QUERY_MACHINE) { return NEO_INVALID; }
+    neo_status status=neo_ports_bind(ports,package,name,(neo_handle){0},NEO_RIGHT_READ);
+    if (status==NEO_OK) { ports->channels[neo_ports_find(ports,package,name)].query=query; }
+    return status;
+}
 const char *neo_ports_submit(void *context, uint64_t revision, const neo_io_message *messages, size_t count) {
     neo_ports *ports=context;
     size_t available=0, channels[NEO_DEFERRED_LIMIT];
@@ -54,8 +61,8 @@ const char *neo_ports_submit(void *context, uint64_t revision, const neo_io_mess
     for (size_t i=0; i<count; ++i) {
         const neo_io_message *message=&messages[i];
         if (!message->package || !message->channel || !message->object || !message->selector ||
-            strlen(message->object)>=64 || strlen(message->selector)>=64 || message->length>64 ||
-            (!message->write && message->length>31) || (unsigned)message->store>NEO_STORE_LIST ||
+            strlen(message->object)>=64 || strlen(message->selector)>=64 || message->length>NEO_IO_BYTES ||
+            (unsigned)message->store>NEO_STORE_LIST ||
             (message->key && (!message->store || message->store==NEO_STORE_LIST)) ||
             (message->store && message->store!=NEO_STORE_LIST && !neo_ports_key(message->key)) ||
             (message->store && message->write!=(message->store==NEO_STORE_REPLACE || message->store==NEO_STORE_DELETE))) { return "invalid I/O message"; }
@@ -83,14 +90,14 @@ const char *neo_ports_submit(void *context, uint64_t revision, const neo_io_mess
 }
 static const char *neo_ports_deliver(neo_ports *ports, neo_port_request *request, neo_session *session,
     const neo_code_platform *platform, neo_status status, const unsigned char *bytes, size_t length) {
-    char object[64], selector[64], literal[64];
+    char object[64], selector[64], literal[NEO_VALUE_CAPACITY];
     strcpy(object,request->object); strcpy(selector,request->selector);
     uint64_t revision=request->revision;
     if (request->store && request->store_revision>INT32_MAX) { status=NEO_EXHAUSTED; }
     int32_t arguments[]={(int32_t)status,(int32_t)(request->write ? request->offset : length),
         request->store ? (request->store_revision<=INT32_MAX ? (int32_t)request->store_revision : 0) : (int32_t)request->id};
     literal[0]='#'; size_t payload=request->write ? 0 : length;
-    if (payload>31) { return "I/O completion exceeds current byte limit"; }
+    if (payload>NEO_IO_BYTES) { return "I/O completion exceeds current byte limit"; }
     static const char hex[]="0123456789abcdef";
     for (size_t i=0; i<payload; ++i) { literal[1+2*i]=hex[bytes[i]>>4]; literal[2+2*i]=hex[bytes[i]&15]; }
     literal[1+2*payload]=0;
@@ -133,17 +140,35 @@ const char *neo_ports_poll(neo_ports *ports, neo_session *session, const neo_cod
                 neo_ports_same_handle(ports->channels[other->channel].handle,channel->handle)) { blocked=true; break; }
         }
         if (blocked) { continue; }
-        uint64_t now=neo_services_clock(ports->services);
-        if (!request->deadline) {
-            if (now>UINT64_MAX-UINT64_C(5000000000)) { return "I/O deadline overflow"; }
-            request->deadline=now+UINT64_C(5000000000);
+        /* Queries complete synchronously. They have no outstanding native
+           request to time out, including when the monotonic clock is near its
+           representable limit. Keep async deadline arithmetic below this path. */
+        if (channel->query) {
+            unsigned char bytes[NEO_IO_BYTES]; size_t length=0;
+            neo_status queried=neo_services_query(ports->services,channel->query,bytes,request->length,&length);
+            /* Error lengths can describe required capacity, not written bytes.
+               Never expose uninitialized or partial query data on a failure. */
+            if (queried!=NEO_OK) { length=0; }
+            if (length>request->length) { queried=NEO_INVALID; length=0; }
+            const char *failure=neo_ports_deliver(ports,request,session,platform,queried,bytes,length);
+            if (failure) { return failure; }
+            continue;
         }
         if (request->store==NEO_STORE_LIST) {
-            char listing[32]={0};
+            char listing[NEO_IO_BYTES+1]={0};
             neo_status listed=neo_services_store_list(ports->services,channel->handle,listing,sizeof(listing));
             size_t length=listed==NEO_OK ? strlen(listing) : 0;
             const char *failure=neo_ports_deliver(ports,request,session,platform,listed,(const unsigned char *)listing,length);
             if (failure) { return failure; } continue;
+        }
+        uint64_t now=neo_services_clock(ports->services);
+        if (!request->deadline) {
+            if (now>UINT64_MAX-UINT64_C(5000000000)) {
+                const char *failure=neo_ports_deliver(ports,request,session,platform,NEO_EXHAUSTED,NULL,0);
+                if (failure) { return failure; }
+                continue;
+            }
+            request->deadline=now+UINT64_C(5000000000);
         }
         neo_status status=request->store ?
             neo_services_store_submit(ports->services,channel->handle,request->key,
@@ -164,8 +189,12 @@ const char *neo_ports_poll(neo_ports *ports, neo_session *session, const neo_cod
             if (ports->requests[i].active && ports->requests[i].native==completion.id) { request=&ports->requests[i]; break; }
         }
         if (!request) { neo_services_release(ports->services,completion.id); return "foreign I/O completion in bridge"; }
-        unsigned char bytes[31]; size_t length=completion.length;
-        if (!request->write && length>sizeof(bytes)) { neo_services_release(ports->services,completion.id); return "oversized I/O completion"; }
+        unsigned char bytes[NEO_IO_BYTES]; size_t length=completion.length;
+        if (!request->write && length>sizeof(bytes)) {
+            neo_services_release(ports->services,completion.id);
+            *request=(neo_port_request){0};
+            return "oversized I/O completion";
+        }
         if (!request->write && length) { memcpy(bytes,completion.bytes,length); }
         neo_status status=completion.status;
         request->store_revision=completion.revision;
